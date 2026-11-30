@@ -267,10 +267,7 @@ function flow({ id, f, c, T }) {
     tl.fromTo("#${id}-n${i} .ok", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: T.ease }, ${t});`;
     const link = (i, t) => `K.draw(tl, "#${id}-k${i}", ${t}, 0.5, "power2.out");
     tl.to("#${id}-ah${i}", { opacity: 1, duration: 0.1 }, ${t + 0.45});
-    { const p = document.querySelector("#${id}-k${i}"), L = p.getTotalLength(), pk = document.querySelector("#${id}-pk");
-      tl.to(pk, { opacity: 1, duration: 0.1 }, ${t + 0.3});
-      K.drive(tl, (q) => { const pt = p.getPointAtLength(L * q); pk.setAttribute("cx", pt.x); pk.setAttribute("cy", pt.y); }, ${t + 0.3}, 0.8, "power1.inOut");
-      tl.to(pk, { opacity: 0, duration: 0.1 }, ${t + 1.1}); }`;
+    K.travel(tl, "#${id}-pk", "#${id}-k${i}", ${t + 0.3});`;
     const script = `
     ${headIn(id, Math.max(0.1, b[0] - 0.2))}
     ${st.map((_, i) => `K.in(tl, "#${id}-n${i}", ${b[0] + i * 0.12}, { opacity: 0, y: 30, scale: 0.96 });`).join('\n    ')}

@@ -222,7 +222,7 @@ rmSync(join(comp, 'assets', 'fonts'), { recursive: true, force: true });
 mkdirSync(join(comp, 'assets', 'fonts'), { recursive: true });
 for (const f of S.fonts) cpSync(join(HERE, 'fonts', f.file), join(comp, 'assets', 'fonts', f.file));
 // GSAP and its plugins travel with the composition (package.json pins the version): the render needs no network.
-const GSAP = ['gsap', 'DrawSVGPlugin', 'MorphSVGPlugin', 'SplitText'];
+const GSAP = ['gsap', 'DrawSVGPlugin', 'MorphSVGPlugin', 'MotionPathPlugin', 'SplitText'];
 mkdirSync(join(comp, 'assets', 'vendor'), { recursive: true });
 for (const f of GSAP) cpSync(join(HERE, '..', '..', 'node_modules', 'gsap', 'dist', `${f}.min.js`), join(comp, 'assets', 'vendor', `${f}.min.js`));
 cpSync(join(build, 'audio'), join(comp, 'assets', 'audio'), { recursive: true });

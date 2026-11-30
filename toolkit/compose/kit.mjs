@@ -82,6 +82,13 @@ export const RUNTIME = `
       wipe: (tl, el, t, dur = 0.6, ease = "power2.inOut") => tl.fromTo(el, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease }, t),
       // Drive f(p), p from 0 to 1: several things tied to one value (a line, its dot, its label) stay in sync.
       drive: (tl, f, t, dur, ease = "none") => { const o = { p: 0 }; f(0); return tl.to(o, { p: 1, duration: dur, ease, onUpdate: () => f(o.p) }, t); },
+      // Send el along an SVG path (MotionPathPlugin), visible for the trip only: a signal going from one node to the next.
+      travel: (tl, el, path, t, dur = 0.8, ease = "power1.inOut") => {
+        tl.to(el, { opacity: 1, duration: 0.1 }, t);
+        tl.fromTo(el, { motionPath: { path, align: path, alignOrigin: [0.5, 0.5], start: 0, end: 0 } },
+          { motionPath: { path, align: path, alignOrigin: [0.5, 0.5], start: 0, end: 1 }, duration: dur, ease, immediateRender: false }, t);
+        return tl.to(el, { opacity: 0, duration: 0.1 }, t + dur);
+      },
       // Keep an HTML text within max px: shrink down to min, then wrap in two lines. Runs again when fonts load.
       fit: (sel, max, min) => {
         const run = () => {
