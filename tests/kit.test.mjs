@@ -11,3 +11,18 @@ test('esc keeps a value inside a quoted attribute', () => {
 test('esc escapes markup in text', () => {
     assert.equal(esc('a < b & c > d'), 'a &lt; b &amp; c &gt; d');
 });
+
+test('icon keeps the hand-drawn set and takes any other name from Lucide', async () => {
+    const { icon } = await import('../toolkit/compose/kit.mjs');
+    assert.match(icon('check', 32), /M5 12\.5l4\.2 4\.2L19 7/);
+    const rocket = icon('rocket', 40);
+    assert.match(rocket, /^<svg viewBox="0 0 24 24" width="40" height="40"/);
+    assert.match(rocket, /stroke="currentColor"/);
+    assert.match(rocket, /<path d="M/);
+    assert.doesNotMatch(rocket, /<svg[^>]*>\s*<svg/);
+});
+
+test('icon rejects a name that neither set has', async () => {
+    const { icon } = await import('../toolkit/compose/kit.mjs');
+    assert.throws(() => icon('no-such-icon', 24), /unknown icon "no-such-icon"/);
+});

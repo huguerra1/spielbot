@@ -14,7 +14,7 @@ before writing a motion scene; the `K` kit below covers most scenes without a ha
 - **The preset owns the feel.** Use `T.ease` and `T.dur` (through `K.in`, `K.words`) so a scene follows the
   project's style; reserve your own ease for physical moves (a line drawing, a camera).
 - **Color with a second channel.** A highlighted bar also gets a label or an arrow; a state gets an icon
-  (`kit.icon('check' | 'arrow' | 'up' | 'spark' …)`). Text uses `T.ink` or `T.mut`, never the highlight color.
+  (`kit.icon('check' | 'arrow' | 'up' | 'spark' …)`, or any [Lucide](https://lucide.dev/icons) name: `kit.icon('rocket', 40)`). Text uses `T.ink` or `T.mut`, never the highlight color.
 - **Real data or labeled example data.** A chart in a product video shows numbers the user supplied; anything else
   says so on screen ("Example data").
 - **Search the HyperFrames registry first** for a named effect (chart race, grain, kinetic type):

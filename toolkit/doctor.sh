@@ -18,8 +18,8 @@ command -v python3 >/dev/null && ok "python3" || bad "python3" "install Python 3
 command -v uv >/dev/null && ok "uv" || bad "uv" "curl -LsSf https://astral.sh/uv/install.sh | sh"
 
 HF="$ROOT/node_modules/.bin/hyperframes"; [ -n "${HYPERFRAMES_VERSION:-}" ] && HF="npx --yes hyperframes@$HYPERFRAMES_VERSION"
-deps() { [ -d "$ROOT/node_modules/playwright-core" ] && [ -d "$ROOT/node_modules/gsap" ] && [ -x "$ROOT/node_modules/.bin/hyperframes" ]; }
-if deps; then ok "npm dependencies (playwright-core, gsap, hyperframes)"
+deps() { [ -d "$ROOT/node_modules/playwright-core" ] && [ -d "$ROOT/node_modules/gsap" ] && [ -d "$ROOT/node_modules/lucide-static" ] && [ -x "$ROOT/node_modules/.bin/hyperframes" ]; }
+if deps; then ok "npm dependencies"
 elif $fix; then (cd "$ROOT" && npm install --silent) && deps && ok "npm dependencies (installed)" || bad "npm dependencies" "cd $ROOT && npm install"
 else bad "npm dependencies" "cd $ROOT && npm install   (or: spielbot doctor --fix)"; fi
 

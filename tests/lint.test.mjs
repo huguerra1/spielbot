@@ -84,6 +84,13 @@ test('a missing music file is a warning, as the build skips the music', () => {
     assert.match(check(p).warnings.join('\n'), /music: assets\/music\/a\.mp3 is missing/);
 });
 
+test('a badge or a flow step with an icon no set has is an error', () => {
+    const p = good();
+    p.cfg.badges = { '01-app': [{ icon: 'nope', text: 'New' }, { icon: 'rocket', text: 'Fast' }] };
+    p.cfg.cards['00-intro'] = { type: 'flow', steps: [{ name: 'A', icon: 'doc' }, { name: 'B', icon: 'zzz' }] };
+    assert.deepEqual(check(p).errors, ['01-app: unknown badge icon "nope"', '00-intro: unknown step icon "zzz"']);
+});
+
 test('the hello example is consistent', async () => {
     assert.deepEqual((await lint(new URL('../examples/hello', import.meta.url).pathname)).errors, []);
 });

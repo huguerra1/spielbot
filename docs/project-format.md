@@ -39,7 +39,7 @@ captions keep the script's spelling.
   "style": "slate",
   "theme": { "hi": "#1463ff" },
   "cards": { "<scene-id>": { "type": "title|chapter|list|closing|bars|line|donut|table|flow|stat", … } },
-  "badges": { "<scene-id>": [{ "icon": "new|before|progress", "text": "New" }] },
+  "badges": { "<scene-id>": [{ "icon": "new|before|progress|<Lucide name>", "text": "New" }] },
   "labels": { "chapter": "Chapter {n} of {total}" },
   "captions": true,
   "music": { "tracks": { "<scene-id where the track starts>": "<path relative to the project>" }, "bed": 0.09, "highlight": 0.2 }
@@ -74,7 +74,7 @@ comes with a label, an arrow, a check or a thicker mark.
 | `line` | `data` (max 24), `decimals?`, `mark?: { at, label }`, `total?: true` | 1 → axes, 2 → the line draws, a dot reading its value, 3 → the mark, 4 → the last value counts |
 | `donut` | `data` (max 6), `highlight?` (index), `center?` (label), `group?: { items: [first, last], label }` | 1 → track, 2 → slices with direct labels, 3 → highlighted slice and its share in the center, 4 → arc over the group |
 | `table` | `columns: [name, value, delta?]`, `rows: [[name, value, delta?]]` (max 6), `decimals?`, `sort?` (default true), `top?` (tag on the first row), `change?: { row, value, delta? }` | 1 → rows, 2 → sorted by value, 3 → first row tagged, 4 → a cell counts to its new value |
-| `flow` | `steps: [{ name, sub?, icon? }]` (2–5; icons: doc, wave, video, layers, play, user, server, mail, lock) | 1 → nodes, step 1 active; 1+i → connector into step i+1 draws, a dot travels it, step i+1 active, step i checked |
+| `flow` | `steps: [{ name, sub?, icon? }]` (2–5; `icon` is a kit icon or any [Lucide](https://lucide.dev/icons) name) | 1 → nodes, step 1 active; 1+i → connector into step i+1 draws, a dot travels it, step i+1 active, step i checked |
 | `stat` | `value`, `decimals?`, `prefix?`, `suffix?`, `delta?: { value, label }`, `compare?: [[label, value]]` (the last is the current one), `badge?` | 1 → title, 2 → odometer, 3 → delta and comparison bars, 4 → badge |
 
 A missing phrase falls back to 1.6 s after the previous part.

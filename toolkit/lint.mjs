@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { hasIcon } from './compose/kit.mjs';
 import { CARDS } from './compose/styles/base.mjs';
 import { DATA_CARDS } from './compose/styles/data.mjs';
 import { STYLES } from './compose/styles/index.mjs';
@@ -58,6 +59,8 @@ export function check({ scenes, cfg, app = {}, motion = {}, exists }) {
             errors.push(`${s.id}: no "- **Kind:** app | card (<type>) | motion" line`);
         }
     }
+    for (const [id, list] of Object.entries(cfg.badges ?? {})) for (const b of list) if (b.icon && !hasIcon(b.icon)) errors.push(`${id}: unknown badge icon "${b.icon}"`);
+    for (const [id, c] of Object.entries(cards)) for (const s of c.steps ?? []) if (s.icon && !hasIcon(s.icon)) errors.push(`${id}: unknown step icon "${s.icon}"`);
     const orphans = { cards, badges: cfg.badges ?? {}, 'music.tracks': cfg.music?.tracks ?? {}, 'scenes.mjs': app, 'motion.mjs': motion };
     for (const [where, map] of Object.entries(orphans)) {
         for (const id of Object.keys(map)) if (!ids.has(id)) warnings.push(`${where}: "${id}" is not a scene of script.md`);

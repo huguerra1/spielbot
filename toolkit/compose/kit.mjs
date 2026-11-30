@@ -4,6 +4,9 @@
 // Everything is a function of timeline time (no timers, no randomness), so a seek always lands on the same frame.
 
 /** Escapes text for HTML content and for a quoted attribute. */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** CSS for a display or body voice of the preset `T` at `size` px. */
@@ -32,8 +35,20 @@ export const ICON = {
     mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     lock: '<rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
 };
-export const icon = (name, size, extra = '') =>
-    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" style="flex:none;display:block" ${extra}>${ICON[name] ?? ''}</svg>`;
+/** Any other name comes from Lucide (lucide.dev/icons, same 24 px grid), drawn with the kit's round 2 px stroke. */
+const LUCIDE = join(import.meta.dirname, '..', '..', 'node_modules', 'lucide-static', 'icons');
+function lucide(name) {
+    const file = join(LUCIDE, `${name}.svg`);
+    if (!/^[a-z0-9-]+$/.test(String(name)) || !existsSync(file)) return null;
+    const inner = readFileSync(file, 'utf8').match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, ' ').trim();
+    return `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
+}
+export const hasIcon = (name) => name in ICON || lucide(name) !== null;
+export function icon(name, size, extra = '') {
+    const drawing = ICON[name] ?? lucide(name);
+    if (drawing === null) throw new Error(`unknown icon "${name}": use ${Object.keys(ICON).join(', ')} or a Lucide name (lucide.dev/icons)`);
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" style="flex:none;display:block" ${extra}>${drawing}</svg>`;
+}
 
 /** @font-face rules for the preset's variable fonts, served from the composition's assets/fonts/. */
 export const fontFaces = (fonts) => fonts.map((f) =>
