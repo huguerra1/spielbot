@@ -1,0 +1,8 @@
+node_modules/
+projects/*
+!projects/.gitkeep
+build/
+.media/
+.env
+__pycache__/
+.impeccable/

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Rejects a commit message that is not in English or that credits an agent or a tool (AGENTS.md, "Working on this
+# repository"). Enable once per clone: git config core.hooksPath .githooks
+# Usage: .githooks/commit-msg <message-file>
+set -euo pipefail
+msg=$(grep -v '^#' "$1" || true)
+fail() { echo "commit-msg: $1" >&2; exit 1; }
+# An accented Latin letter is the cheap sign of a non-English message: U+00C0 to U+00FF are the UTF-8 bytes C3 80 to
+# C3 BF (97 and B7, the multiplication and division signs, are allowed).
+if printf '%s' "$msg" | LC_ALL=C grep -q $'\xc3[\x80-\x96\x98-\xb6\xb8-\xbf]'; then
+    fail "write the message in English (it has an accented letter)"
+fi
+if printf '%s' "$msg" | grep -qiE '^co-authored-by:.*(claude|anthropic|copilot|codex|openai|cursor|gemini|devin|aider|\[bot\])|generated (with|by) |noreply@anthropic\.com'; then
+    fail "credit the human author alone: remove the agent or tool attribution"
+fi
