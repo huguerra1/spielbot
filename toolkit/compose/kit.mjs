@@ -3,7 +3,8 @@
 // Browser side: RUNTIME, the `K` primitives every composition script can call on its paused timeline `tl`.
 // Everything is a function of timeline time (no timers, no randomness), so a seek always lands on the same frame.
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Escapes text for HTML content and for a quoted attribute. */
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** CSS for a display or body voice of the preset `T` at `size` px. */
 export const disp = (T, size, lh = T.lh ?? 1.04) =>

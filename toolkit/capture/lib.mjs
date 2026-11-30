@@ -22,7 +22,7 @@ export function settings(project) {
     };
 }
 
-const contextOptions = (s, extra = {}) => ({
+export const contextOptions = (s, extra = {}) => ({
     ignoreHTTPSErrors: s.ignoreHTTPSErrors, locale: s.locale, timezoneId: s.timezone, viewport: VIEWPORT, ...extra,
 });
 

@@ -6,7 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { VIEWPORT, browser as launch, helpers, session, settings } from './lib.mjs';
+import { browser as launch, contextOptions, helpers, session, settings } from './lib.mjs';
 
 const [projectArg, stepsArg] = process.argv.slice(2);
 const project = resolve(projectArg);
@@ -18,7 +18,7 @@ mkdirSync(out, { recursive: true });
 const b = await launch(s);
 try {
     const state = await session(b, s, mod.login);
-    const ctx = await b.newContext({ ignoreHTTPSErrors: s.ignoreHTTPSErrors, locale: s.locale, timezoneId: s.timezone, viewport: VIEWPORT, storageState: state });
+    const ctx = await b.newContext(contextOptions(s, { storageState: state }));
     await mod.prepare?.(ctx, s);
     const page = await ctx.newPage();
     let n = 0;
