@@ -91,6 +91,12 @@ test('a badge or a flow step with an icon no set has is an error', () => {
     assert.deepEqual(check(p).errors, ['01-app: unknown badge icon "nope"', '00-intro: unknown step icon "zzz"']);
 });
 
+test('captionsStyle is phrase or word', () => {
+    const p = good();
+    p.cfg.captionsStyle = 'karaoke';
+    assert.match(check(p).errors.join('\n'), /project\.json: unknown captionsStyle "karaoke" \(phrase, word\)/);
+});
+
 test('the hello example is consistent', async () => {
     assert.deepEqual((await lint(new URL('../examples/hello', import.meta.url).pathname)).errors, []);
 });

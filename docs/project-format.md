@@ -81,7 +81,8 @@ A missing phrase falls back to 1.6 s after the previous part.
 
 `"captions": false` on a card hides its captions; `"captions": false` at the top level hides all captions.
 `"captionsBottom": <px>` at the top level lifts the captions off the bottom edge (default 56), clear of an app's
-bottom bar.
+bottom bar. `"captionsStyle": "word"` lights each word as it is spoken and underlines the current one (default
+`"phrase"`: the whole chunk at once).
 
 ## scenes.mjs
 

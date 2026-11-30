@@ -254,8 +254,14 @@ for (const [scene, tp] of Object.entries(timings)) {
     writeFileSync(join(comp, 'compositions', `${c}.html`), html);
     hosts.push(`<div id="${c}" data-composition-id="${c}" data-composition-src="compositions/${c}.html" data-start="${r2(t)}" data-duration="${dur}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>`);
     audios.push(`<audio id="a-${c}" class="clip" src="assets/audio/${scene}.mp3" data-start="${r2(t + LEAD)}" data-duration="${r2(tp.phrases.at(-1).end)}" data-track-index="3" data-volume="1"></audio>`);
+    // The start of each word of a caption, when narrate.py timed every word of the scene (phrases[i].words).
+    const said = tp.phrases.flatMap((p) => p.words ?? []);
+    const timed = said.length === tp.captions.reduce((n, l) => n + l.text.split(' ').length, 0);
+    let k = 0;
     for (const l of tp.captions) {
-        const cue = { start: r2(t + LEAD + l.start), end: r2(t + LEAD + l.end), text: l.text };
+        const n = l.text.split(' ').length;
+        const cue = { start: r2(t + LEAD + l.start), end: r2(t + LEAD + l.end), text: l.text, words: timed ? said.slice(k, k + n).map((w) => r2(t + LEAD + w)) : null };
+        k += n;
         spoken.push(cue);
         if (captioned(scene)) caps.push(cue);
     }
@@ -272,6 +278,11 @@ writeFileSync(join(build, 'chapters.txt'), chapterLines(cfg.title ?? 'Intro', ch
 const music = soundtrack({ project, comp, music: cfg.music, starts, total, loud: (s) => Boolean(cards[s]) });
 
 // Captions: one group per chunk, one visible at a time (the next starts where the previous ends).
+// captionsStyle "word": the words wait dimmed, each lights when it is spoken, and the current one is underlined.
+const wordy = cfg.captionsStyle === 'word' && caps.every((l) => l.words);
+if (cfg.captionsStyle === 'word' && !wordy) console.warn('captionsStyle "word" needs word timings: run spielbot narrate again; using "phrase"');
+const capShown = (i) => r2(Math.max(0.3, (caps[i + 1] && caps[i + 1].start < caps[i].end + 0.8 ? caps[i + 1].start : caps[i].end + 0.3) - caps[i].start));
+const capText = (l, i) => wordy ? l.text.split(' ').map((w, j) => `<i id="cap${i}-w${j}">${esc(w)}</i>`).join(' ') : esc(l.text);
 writeFileSync(join(comp, 'compositions', 'captions.html'), `<template>
   <style>
     ${fontFaces(S.fonts)}
@@ -279,12 +290,22 @@ writeFileSync(join(comp, 'compositions', 'captions.html'), `<template>
     .cap { position: absolute; left: 0; bottom: ${cfg.captionsBottom ?? 56}px; width: 1920px; text-align: center; }
     .cap span { display: inline-block; max-width: 1500px; padding: 12px 30px 14px; border-radius: ${CH.cap.radius}px; border: 1px solid ${CH.cap.border};
       background: ${CH.cap.bg}; color: ${CH.cap.ink}; font: 500 38px/1.3 '${theme.body}', sans-serif; text-wrap: balance; }
+    .cap i { font-style: normal; opacity: 0.5; padding-bottom: 2px; }
   </style>
   <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
-    ${cfg.captions === false ? '' : caps.map((l, i) => `<div id="cap${i}" class="cap clip" data-start="${l.start}" data-duration="${r2(Math.max(0.3, (caps[i + 1] && caps[i + 1].start < l.end + 0.8 ? caps[i + 1].start : l.end + 0.3) - l.start))}"><span>${esc(l.text)}</span></div>`).join('\n    ')}
+    ${cfg.captions === false ? '' : caps.map((l, i) => `<div id="cap${i}" class="cap clip" data-start="${l.start}" data-duration="${capShown(i)}"><span>${capText(l, i)}</span></div>`).join('\n    ')}
   </div>
   <script>
-    window.__timelines["captions"] = gsap.timeline({ paused: true });
+    const tl = gsap.timeline({ paused: true });
+    ${wordy && cfg.captions !== false ? `// [start of each word] per caption, then when the caption leaves.
+    const W = ${JSON.stringify(caps.map((l, i) => [...l.words, r2(l.start + capShown(i))]))};
+    W.forEach((ts, i) => ts.slice(0, -1).forEach((t, j) => {
+      const el = "#cap" + i + "-w" + j;
+      tl.to(el, { opacity: 1, duration: 0.1 }, t);
+      tl.set(el, { boxShadow: "inset 0 -4px 0 ${CH.strong.bg}" }, t);
+      tl.set(el, { boxShadow: "inset 0 0 0 rgba(0,0,0,0)" }, ts[j + 1]);
+    }));` : ''}
+    window.__timelines["captions"] = tl;
   </script>
 </template>
 `);

@@ -36,6 +36,7 @@ export function check({ scenes, cfg, app = {}, motion = {}, exists }) {
     const cards = cfg.cards ?? {}, ids = new Set(scenes.map((s) => s.id));
     if (!scenes.length) errors.push('script.md: no "### <scene>" heading');
     if (cfg.style && !STYLES.includes(cfg.style)) errors.push(`project.json: unknown style "${cfg.style}" (${STYLES.join(', ')})`);
+    if (cfg.captionsStyle && !['phrase', 'word'].includes(cfg.captionsStyle)) errors.push(`project.json: unknown captionsStyle "${cfg.captionsStyle}" (phrase, word)`);
     for (const id of ids) if (scenes.filter((s) => s.id === id).length > 1) errors.push(`${id}: more than one scene with this id`);
     for (const s of scenes) {
         const n = s.phrases?.length ?? 0;
