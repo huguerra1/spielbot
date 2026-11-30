@@ -73,9 +73,11 @@ export const RUNTIME = `
         const o = { v: a }; node.textContent = f(a);
         return tl.to(o, { v: b, duration: dur, ease, onUpdate: () => { node.textContent = f(o.v); } }, t);
       },
-      // Words or letters rise from behind a mask (SplitText).
-      words: (tl, el, t, stagger = 0.07) => { const s = new SplitText(el, { type: "words", mask: "words" }); tl.from(s.words, { yPercent: 115, duration: T.dur * 1.4, ease: T.ease, stagger }, t); return s; },
-      chars: (tl, el, t, stagger = 0.025) => { const s = new SplitText(el, { type: "chars", mask: "chars" }); tl.from(s.chars, { yPercent: 110, duration: T.dur * 1.2, ease: T.ease, stagger }, t); return s; },
+      // Words or letters rise from behind a mask (SplitText). A display line-height is tighter than the glyphs, so each
+      // mask gets room below for descenders (g, y, p) and gives the same space back, leaving the layout as it was.
+      room: (s) => { gsap.set(s.masks, { paddingBottom: "0.2em", marginBottom: "-0.2em" }); return s; },
+      words: (tl, el, t, stagger = 0.07) => { const s = K.room(new SplitText(el, { type: "words", mask: "words" })); tl.from(s.words, { yPercent: 135, duration: T.dur * 1.4, ease: T.ease, stagger }, t); return s; },
+      chars: (tl, el, t, stagger = 0.025) => { const s = K.room(new SplitText(el, { type: "chars", mask: "chars" })); tl.from(s.chars, { yPercent: 130, duration: T.dur * 1.2, ease: T.ease, stagger }, t); return s; },
       // Reveal left to right with a clip.
       wipe: (tl, el, t, dur = 0.6, ease = "power2.inOut") => tl.fromTo(el, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease }, t),
       // Drive f(p), p from 0 to 1: several things tied to one value (a line, its dot, its label) stay in sync.
