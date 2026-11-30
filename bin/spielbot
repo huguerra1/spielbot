@@ -34,10 +34,7 @@ case "$cmd" in
     check)    need_project "${1:-}"; cd "$1/build/composition" && exec $HF check --json 2>../check.log ;;
     snapshot) need_project "${1:-}"; p=$1; shift; cd "$p/build/composition" && exec $HF snapshot "$@" ;;
     preview)  need_project "${1:-}"; cd "$1/build/composition" && exec $HF preview --background ;;
-    render)   need_project "${1:-}"; p=$(cd "$1" && pwd); name=${2:-video}; mkdir -p "$p/build/out"
-              cd "$p/build/composition" && $HF render -o "$p/build/out/$name.mp4" --video-frame-format png --quiet
-              ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration -of compact "$p/build/out/$name.mp4"
-              ffmpeg -nostats -i "$p/build/out/$name.mp4" -af ebur128 -f null - 2>&1 | grep -A1 'Integrated loudness' | tail -1 ;;
+    render)   need_project "${1:-}"; SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
     hf)       exec $HF "$@" ;;
     progress) need_project "${1:-}"; exec python3 "$ROOT/toolkit/render/progress.py" "$1" ;;
     help|*)   cat <<'USAGE'
@@ -51,11 +48,14 @@ spielbot <command> <project-dir> [args]
   record <project> [scene…]         record app scenes following build/timings.json (build/clips/)
   explore <project> <steps.mjs>     run throwaway steps on the logged-in app, with screenshots (build/explore/)
   frames <project> [scene…] [--mid] end-of-phrase frames for checking (build/frames/)
-  build <project> [--no-video]      HyperFrames composition (build/composition/); --style <name> tries a preset
+  build <project> [--no-video]      HyperFrames composition (build/composition/), build/timeline.json, subtitles;
+                                    --style <name> tries a preset
   styles <project> [style…]         the project in every preset, a contact sheet each (build/styles/)
   check | preview <project>         hyperframes check --json | preview in the background
   snapshot <project> [--at t …]     hyperframes snapshot
-  render <project> [name]           MP4 in build/out/<name>.mp4, then its format and loudness
+  render <project> [name] [--scene <id>] [flags…]
+                                    build/out/<name>.mp4 at -16 LUFS, with .srt, .vtt and chapters beside it;
+                                    --scene renders one scene; other flags go to hyperframes render
   progress <project>                frames encoded so far by a running render
   hf <args…>                        the pinned HyperFrames CLI (catalog, media-use, auth, docs, …)
 USAGE

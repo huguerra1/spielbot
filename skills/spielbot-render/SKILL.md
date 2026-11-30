@@ -8,10 +8,12 @@ description: Phase 7 of a spielbot video. Use to render the final MP4, follow it
 1. Estimate first: rendering takes about 1.5 times the video length on a recent laptop. Above 5 minutes of render,
    confirm with the user.
 2. `bin/spielbot render <project> <name>` (run it in the background for long videos and poll
-   `bin/spielbot progress <project>` every few minutes). It ends by printing the streams and the integrated loudness.
+   `bin/spielbot progress <project>` every few minutes). It normalizes the mix to -16 LUFS, prints the streams and
+   the integrated loudness, and writes `<name>.srt`, `<name>.vtt` and `<name>.chapters.txt` beside the MP4.
 3. **Verify:** h264 1920x1080 at 30/1, an aac stream, duration within 0.1 s of the composition's total, loudness
-   between -20 and -16 LUFS.
-4. **Deliver** to the brief's destination. For a remote machine: `rsync -av --progress <file> <host>:<dir>/`, then
+   within 1 LU of -16 LUFS.
+4. **Deliver** the MP4 and its subtitle files to the brief's destination; `<name>.chapters.txt` is the chapter list
+   for the description of a video platform. For a remote machine: `rsync -av --progress <file> <host>:<dir>/`, then
    compare `sha256sum` on both sides.
 5. Write `<project>/STATE.md`: what was delivered (path, duration, size, checksum), the voice and music used, and
    how to regenerate it.

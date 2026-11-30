@@ -11,8 +11,10 @@ description: Phase 6 of a spielbot video. Use to build the HyperFrames compositi
 3. **Build.** `bin/spielbot build <project>` (add `--no-video` when only cards, music or captions changed). It
    prints one line per scene with its start, length and kind.
 4. **Check.** `bin/spielbot check <project>` prints JSON: `ok` must be true. Fix each error; weigh each warning.
-5. **Look.** `bin/spielbot snapshot <project> --at <t1>,<t2>,…` with one time inside every card and motion scene,
-   and read the contact sheet: text inside the frame, nothing overlapping, each part present when its phrase plays.
+5. **Look.** `bin/spielbot snapshot <project> --at <t1>,<t2>,…` with one time inside every card and motion scene
+   (`build/timeline.json` has each scene's start and duration), and read the contact sheet: text inside the frame,
+   nothing overlapping, each part present when its phrase plays. To see one scene move:
+   `bin/spielbot render <project> --scene <id> --quality draft`.
 6. **Preview.** `bin/spielbot preview <project>` and give the user the URL it prints. The HyperFrames preview lets
    them scrub and edit.
 
