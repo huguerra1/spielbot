@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "skills": {
+    "animation-principles": {
+      "source": "iart-ai/motion-design-skills",
+      "commit": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
+      "sourceType": "github",
+      "skillPath": "skills/animation-principles/SKILL.md",
+      "computedHash": "429233e8c4a429b072130b231afb072eace2f5f5e9d6d7c7566ed8c2bd4aec83",
+      "via": "."
+    },
+    "diagram-animation": {
+      "source": "iart-ai/explainer-video-skills",
+      "commit": "3c13a1bc360c08503f24f9c9a99fda6d3d35de56",
+      "sourceType": "github",
+      "skillPath": "skills/diagram-animation/SKILL.md",
+      "computedHash": "66ff5001feaeabfe500f66e52c5547f0ef09fd1475a6242cacd7a829c2b41e2a",
+      "via": "."
+    },
+    "gsap-core": {
+      "source": "greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "via": "."
+    },
+    "gsap-performance": {
+      "source": "greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "via": "."
+    },
+    "gsap-plugins": {
+      "source": "greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "via": "."
+    },
+    "gsap-timeline": {
+      "source": "greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "via": "."
+    },
+    "gsap-utils": {
+      "source": "greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "via": "."
+    },
+    "hyperframes": {
+      "source": "hyperframes",
+      "sourceType": "node_modules",
+      "skillPath": "dist/skills/hyperframes/SKILL.md",
+      "version": "0.9.107",
+      "computedHash": "5a69830fdaa8cfa567acb928f31aaa1397554f3cf11b298e920a892490a053b3"
+    },
+    "hyperframes-cli": {
+      "source": "hyperframes",
+      "sourceType": "node_modules",
+      "skillPath": "dist/skills/hyperframes-cli/SKILL.md",
+      "version": "0.9.107",
+      "computedHash": "90a8764875116edc3ad620334461f76c710a031e0da42670aaa906c69ca843d7"
+    },
+    "hyperframes-registry": {
+      "source": "heygen-com/hyperframes",
+      "ref": "v0.9.107",
+      "commit": "9ea9a2c7046dab40017b612d20deb7e047b921bc",
+      "sourceType": "github",
+      "skillPath": "skills/hyperframes-registry/SKILL.md",
+      "computedHash": "6867a66011b2cda40600cc9bff07e89197b756e6aa77861d884285ba7a869361",
+      "via": "."
+    },
+    "kinetic-typography": {
+      "source": "iart-ai/kinetic-typography-skills",
+      "commit": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
+      "sourceType": "github",
+      "skillPath": "skills/kinetic-typography/SKILL.md",
+      "computedHash": "7f5a42a68017f67a8dc140ecf676820319cd22b98b909f9e8b615448baf19d8c",
+      "via": "."
+    },
+    "media-use": {
+      "source": "hyperframes",
+      "sourceType": "node_modules",
+      "skillPath": "dist/skills/media-use/SKILL.md",
+      "version": "0.9.107",
+      "computedHash": "732d673b19c4d33a9a85fa7bbc71e298a2bd5d189380e9c2ad9de1bcee32457b"
+    },
+    "motion-art-direction": {
+      "source": "iart-ai/motion-design-skills",
+      "commit": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
+      "sourceType": "github",
+      "skillPath": "skills/motion-art-direction/SKILL.md",
+      "computedHash": "4a43cd9cd57b01e77e3c76e63a4722b3c8a74277aae1d9d471a93e7fea8a7038",
+      "via": "."
+    },
+    "shot-composition": {
+      "source": "iart-ai/motion-design-skills",
+      "commit": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
+      "sourceType": "github",
+      "skillPath": "skills/shot-composition/SKILL.md",
+      "computedHash": "a2d2e603a077f879bcaacd696e5cef5a4b62b1f0fc4d21ecf5e446466b7bfdb4",
+      "via": "."
+    }
+  }
+}

@@ -5,8 +5,9 @@ description: Phase 1 of a spielbot video, and whenever a toolkit command fails f
 
 # Doctor
 
-1. Run `bin/spielbot doctor --fix`. It installs what needs no password (npm dependencies, Chromium for Playwright)
-   and lists the rest with the command that fixes it.
+1. Run `bin/spielbot doctor --fix`. It installs what needs no password (npm dependencies, Chromium for Playwright,
+   the agent skills `skills-lock.json` pins) and lists the rest with the command that fixes it. Skills installed
+   now load in a new agent session.
 2. For each `MISS`, hand the user the exact line. System packages need `sudo`, so the user runs them; interactive
    logins too (`! bin/spielbot hf auth login`). Wait, then rerun the doctor.
 3. Optional items matter only when the brief uses them: the heygen CLI and the HyperFrames sign-in for catalog

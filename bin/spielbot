@@ -36,6 +36,13 @@ case "$cmd" in
     preview)  need_project "${1:-}"; cd "$1/build/composition" && exec $HF preview --background ;;
     render)   need_project "${1:-}"; SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
     hf)       exec $HF "$@" ;;
+    skills)   # spielbot skills sync|update: the agent skills declared in package.json "skills"
+              cd "$ROOT"; sync=(npx --no-install skills experimental_sync -y --frozen-lockfile -a claude-code)
+              case "${1:-}" in
+                  sync)   exec "${sync[@]}" ;;
+                  update) npx --no-install skills update -p -y && "${sync[@]}" && git --no-pager diff --stat -- skills-lock.json ;;
+                  *)      echo "usage: spielbot skills sync|update" >&2; exit 2 ;;
+              esac ;;
     progress) need_project "${1:-}"; exec python3 "$ROOT/toolkit/render/progress.py" "$1" ;;
     help|*)   cat <<'USAGE'
 spielbot <command> <project-dir> [args]
@@ -57,6 +64,7 @@ spielbot <command> <project-dir> [args]
                                     build/out/<name>.mp4 at -16 LUFS, with .srt, .vtt and chapters beside it;
                                     --scene renders one scene; other flags go to hyperframes render
   progress <project>                frames encoded so far by a running render
+  skills sync | update              install the agent skills skills-lock.json pins | move them to their latest commit
   hf <args…>                        the pinned HyperFrames CLI (catalog, media-use, auth, docs, …)
 USAGE
               ;;

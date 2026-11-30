@@ -15,5 +15,32 @@
     "hyperframes": "0.9.107",
     "lucide-static": "1.84.0",
     "playwright-core": "1.64.1"
-  }
+  },
+  "devDependencies": {
+    "skills": "1.9.1"
+  },
+  "skills": [
+    "npm:hyperframes",
+    "heygen-com/hyperframes#v0.9.107@hyperframes-registry",
+    {
+      "source": "greensock/gsap-skills",
+      "skills": [
+        "gsap-core",
+        "gsap-timeline",
+        "gsap-plugins",
+        "gsap-utils",
+        "gsap-performance"
+      ]
+    },
+    {
+      "source": "iart-ai/motion-design-skills",
+      "skills": [
+        "animation-principles",
+        "motion-art-direction",
+        "shot-composition"
+      ]
+    },
+    "iart-ai/explainer-video-skills@diagram-animation",
+    "iart-ai/kinetic-typography-skills@kinetic-typography"
+  ]
 }

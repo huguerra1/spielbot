@@ -6,3 +6,8 @@ build/
 .env
 __pycache__/
 .impeccable/
+# Agent skills installed from package.json "skills" (bin/spielbot skills sync); only the phase links are tracked
+/.agents/skills/*
+!/.agents/skills/spielbot-*
+/.claude/skills/*
+!/.claude/skills/spielbot-*

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Checks what spielbot needs. With --fix, installs what needs no password (npm deps, Chromium for Playwright).
+# Checks what spielbot needs. With --fix, installs what needs no password (npm deps, Chromium for Playwright,
+# the agent skills pinned in skills-lock.json).
 # Exit code 0 when every required item is present. Optional items only warn.
 # Never installs system packages (that needs sudo): it prints the command for the user instead.
 set -uo pipefail
@@ -18,7 +19,7 @@ command -v python3 >/dev/null && ok "python3" || bad "python3" "install Python 3
 command -v uv >/dev/null && ok "uv" || bad "uv" "curl -LsSf https://astral.sh/uv/install.sh | sh"
 
 HF="$ROOT/node_modules/.bin/hyperframes"; [ -n "${HYPERFRAMES_VERSION:-}" ] && HF="npx --yes hyperframes@$HYPERFRAMES_VERSION"
-deps() { [ -d "$ROOT/node_modules/playwright-core" ] && [ -d "$ROOT/node_modules/gsap" ] && [ -d "$ROOT/node_modules/lucide-static" ] && [ -x "$ROOT/node_modules/.bin/hyperframes" ]; }
+deps() { [ -x "$ROOT/node_modules/.bin/skills" ] && [ -d "$ROOT/node_modules/playwright-core" ] && [ -d "$ROOT/node_modules/gsap" ] && [ -d "$ROOT/node_modules/lucide-static" ] && [ -x "$ROOT/node_modules/.bin/hyperframes" ]; }
 if deps; then ok "npm dependencies"
 elif $fix; then (cd "$ROOT" && npm install --silent) && deps && ok "npm dependencies (installed)" || bad "npm dependencies" "cd $ROOT && npm install"
 else bad "npm dependencies" "cd $ROOT && npm install   (or: spielbot doctor --fix)"; fi
@@ -29,6 +30,14 @@ if [ -d "$ROOT/node_modules/playwright-core" ]; then
     elif $fix; then (cd "$ROOT" && npx playwright-core install chromium) && ok "chromium (installed)" || bad "chromium" "cd $ROOT && npx playwright-core install chromium"
     else bad "chromium for playwright" "cd $ROOT && npx playwright-core install chromium   (or: spielbot doctor --fix)"; fi
 fi
+
+# Agent skills from package.json "skills", pinned by skills-lock.json (.agents/skills, linked into .claude/skills).
+SKILLS_SYNC=(npx --no-install skills experimental_sync -y --frozen-lockfile -a claude-code)
+skills_ok() { (cd "$ROOT" && node -e 'const fs=require("fs"); const l=Object.keys(require("./skills-lock.json").skills);
+    process.exit(l.every(n => fs.existsSync(`.agents/skills/${n}/SKILL.md`) && fs.existsSync(`.claude/skills/${n}/SKILL.md`)) ? 0 : 1)' 2>/dev/null); }
+if skills_ok; then ok "agent skills"
+elif $fix && deps; then (cd "$ROOT" && "${SKILLS_SYNC[@]}" >/dev/null 2>&1) && skills_ok && ok "agent skills (installed)" || bad "agent skills" "cd $ROOT && bin/spielbot skills sync"
+else bad "agent skills" "cd $ROOT && bin/spielbot skills sync   (or: spielbot doctor --fix)"; fi
 
 if v=$($HF --version 2>/dev/null | tail -1) && [ -n "$v" ]; then ok "hyperframes $v"
 else bad "hyperframes" "cd $ROOT && npm install   (with HYPERFRAMES_VERSION set: check access to the npm registry)"; fi
