@@ -8,7 +8,9 @@ The look of every spielbot video comes from one of ten presets in `toolkit/compo
 - **The app is the protagonist.** A recorded scene sits in a framed window over the preset's ground; the camera eases
   in on each group of clicks and back out, clamped so the window never leaves a gap it could cover.
 - **Information arrives with the voice.** Every part of a card or motion scene appears at the start of its phrase
-  (`f[i]`); the entrance of a scene fits inside the 0.4 s lead.
+  (`f[i]`); the entrance of a scene fits inside the 0.4 s lead and its exit inside the last 0.3 s of the tail. The
+  exit mirrors the preset's entrance at half the distance (a preset may set its own `exit`), the ground stays, and
+  the last scene holds its final frame.
 - **Legible at a glance.** Display type with negative tracking; reading text at 28 px or more; AA contrast for `ink`
   and `mut` on `bg` and `surf`, and `onHi` on `hi` (checked per preset and per card ground).
 - **Color is never alone.** Progress is shown by shape, size or number; list states carry an arrow or a check; badges

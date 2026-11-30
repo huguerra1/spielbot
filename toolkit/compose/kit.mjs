@@ -57,6 +57,20 @@ export const fontFaces = (fonts) => fonts.map((f) =>
 /** Back-compatible helper for motion.mjs: fades and slides `sel` in at `t` with the preset's ease. */
 export const enter = (sel, t, from = { opacity: 0, y: 24 }) => `K.in(tl, ${JSON.stringify(sel)}, ${t}, ${JSON.stringify(from)});`;
 
+/**
+ * How a scene's content leaves, in the last EXIT seconds of its tail: the preset's `exit`, or its entrance mirrored at
+ * half the distance. The ground stays, so two scenes of one preset meet on it.
+ */
+export const EXIT = 0.3;
+export function exitOf(S) {
+    if (S.exit) return S.exit;
+    const { y, x, scale } = S.transition ?? {};
+    return { opacity: 0, ...(y ? { y: -y / 2 } : {}), ...(x ? { x: -x / 2 } : {}), ...(scale ? { scale } : {}) };
+}
+/** GSAP code for that exit on `sel`, from the rest state so a seek to any frame lands the same. */
+export const exitTween = (S, sel, dur) =>
+    `tl.fromTo("${sel}", { opacity: 1, x: 0, y: 0, scale: 1 }, { ...${JSON.stringify(exitOf(S))}, duration: ${EXIT}, ease: "power2.in", immediateRender: false }, ${Math.round((dur - EXIT) * 100) / 100});`;
+
 /** Browser code: the K primitives. Needs `T` (tokens, ease, dur) and `LANG` defined before it. */
 export const RUNTIME = `
     const K = {
@@ -106,9 +120,10 @@ export const RUNTIME = `
 
 /**
  * The frame of every drawn scene: the preset's ground and art, a 1920x1080 SVG stage for `svg`, an HTML layer for
- * `html` (and `extra`), and the scene script on a paused timeline with T, LANG and K in scope.
+ * `html` (and `extra`), and the scene script on a paused timeline with T, LANG and K in scope. The content enters
+ * inside the lead and leaves inside the tail, except in the `last` scene, which holds its final frame.
  */
-export function frame(S, T, id, dur, { svg = '', html = '', script = '', extra = '', style = '' }, lang = 'en-US') {
+export function frame(S, T, id, dur, { svg = '', html = '', script = '', extra = '', style = '', last = false }, lang = 'en-US') {
     const art = S.art ? S.art(T, id, dur) : { html: '', script: '' };
     const tokens = { ...T, fonts: undefined };
     return `<template>
@@ -139,6 +154,7 @@ export function frame(S, T, id, dur, { svg = '', html = '', script = '', extra =
     // Entrance inside LEAD (0.4 s): the preset's transition, on the content only (the ground cuts).
     tl.from("#${id}-in", { ...${JSON.stringify(S.transition ?? { opacity: 0 })}, duration: 0.4, ease: T.ease }, 0);
     ${script}
+    ${last ? '' : exitTween(S, `#${id}-in`, dur)}
     window.__timelines["${id}"] = tl;
   </script>
 </template>

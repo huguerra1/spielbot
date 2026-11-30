@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFil
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as kit from './kit.mjs';
-import { enter, esc, fontFaces, frame, icon } from './kit.mjs';
+import { EXIT, enter, esc, exitTween, fontFaces, frame, icon } from './kit.mjs';
 import { CARDS, cardTokens } from './styles/base.mjs';
 import { DATA_CARDS } from './styles/data.mjs';
 import { loadStyle } from './styles/index.mjs';
@@ -48,6 +48,7 @@ const TAIL = 0.6; // s after the scene ends (speech or last action)
 // Composition ids come from the whole scene name, so two scenes never collide.
 const id = (scene) => `s-${scene.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 const r2 = (n) => Math.round(n * 100) / 100;
+const isLast = (scene) => scene === Object.keys(timings).at(-1);
 
 // Chrome: caption, badge, cursor and ripple, from the preset (S.chrome) with defaults derived from its tokens.
 const CH = (() => {
@@ -70,7 +71,8 @@ const badgeStyle = (top) => `
     .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 20px 8px 15px; border-radius: 999px; font: 600 28px/1 '${theme.body}', sans-serif;
       background: ${CH.badge.bg}; color: ${CH.badge.ink}; border: 1px solid ${CH.badge.border}; opacity: 0; }
     .badge-strong { background: ${CH.strong.bg}; color: ${CH.strong.ink}; border-color: ${CH.strong.bg}; }`;
-const badgeAnim = (c) => `tl.fromTo("#${c}-badges .badge", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: ${theme.dur}, ease: "${theme.ease}", stagger: 0.1 }, 0.5);`;
+const badgeAnim = (c, scene, dur) => `tl.fromTo("#${c}-badges .badge", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: ${theme.dur}, ease: "${theme.ease}", stagger: 0.1 }, 0.5);${
+    isLast(scene) ? '' : `\n    tl.to("#${c}-badges", { opacity: 0, duration: ${EXIT}, ease: "power2.in" }, ${r2(dur - EXIT)});`}`;
 
 /**
  * Recorded scene, framed by the preset: the clip sits in a window (inset, radius, optional browser bar) over the
@@ -139,7 +141,7 @@ function appScene(scene, dur) {
     const tl = gsap.timeline({ paused: true });
     tl.set("#${c}-lay", { scale: ${k} }, 0);
     tl.from("#${c}-win", { opacity: 0, y: 24, scale: 0.98, duration: 0.4, ease: "${T.ease}" }, 0);
-    ${badges ? badgeAnim(c) : ''}
+    ${badges ? badgeAnim(c, scene, dur) : ''}
     // Cursor: the recorded trail [t, x, y] in video pixels; the arrow tip is at (3, 2) of the drawing.
     const P = ${JSON.stringify(mov.map(([t, x, y]) => [t, x, y]))};
     tl.set("#${c}-cur", { x: ${before[1] - 4}, y: ${before[2] - 3}, scale: ${1 / k}, transformOrigin: "4px 3px" }, 0);
@@ -162,6 +164,7 @@ function appScene(scene, dur) {
       tl.to("#${c}-cam", { scale: Z, x, y, transformOrigin: "0 0", duration: 0.6, ease: "power2.inOut" }, a);
       tl.to("#${c}-cam", { scale: 1, x: 0, y: 0, duration: 0.7, ease: "power2.inOut" }, b);
     });
+    ${isLast(scene) ? '' : exitTween(S, `#${c}-win`, dur)}
     window.__timelines["${c}"] = tl;
   </script>
 </template>
@@ -207,9 +210,10 @@ function drawnScene(scene, dur, f) {
     }
     return frame(S, T, c, dur, {
         ...parts,
+        last: isLast(scene),
         extra: `${parts.extra ?? ''}${badges}`,
         style: `${parts.style ?? ''}${badges ? badgeStyle(24) : ''}`,
-        script: `${parts.script ?? ''}${badges ? `\n    ${badgeAnim(c)}` : ''}`,
+        script: `${parts.script ?? ''}${badges ? `\n    ${badgeAnim(c, scene, dur)}` : ''}`,
     }, lang);
 }
 

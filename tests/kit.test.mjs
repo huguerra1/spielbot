@@ -26,3 +26,11 @@ test('icon rejects a name that neither set has', async () => {
     const { icon } = await import('../toolkit/compose/kit.mjs');
     assert.throws(() => icon('no-such-icon', 24), /unknown icon "no-such-icon"/);
 });
+
+test('a scene leaves the way it came in, mirrored and shorter, unless the preset sets its exit', async () => {
+    const { exitOf } = await import('../toolkit/compose/kit.mjs');
+    assert.deepEqual(exitOf({ transition: { opacity: 0, y: 16 } }), { opacity: 0, y: -8 });
+    assert.deepEqual(exitOf({ transition: { opacity: 0, scale: 0.985 } }), { opacity: 0, scale: 0.985 });
+    assert.deepEqual(exitOf({}), { opacity: 0 });
+    assert.deepEqual(exitOf({ transition: { opacity: 0, y: 16 }, exit: { opacity: 0, x: -40 } }), { opacity: 0, x: -40 });
+});
