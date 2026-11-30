@@ -125,7 +125,8 @@ bin/spielbot narrate examples/hello && bin/spielbot record examples/hello \
 
 ## License
 
-MIT, see `LICENSE`. Third-party pieces keep their own terms: HyperFrames (Apache 2.0), the preset fonts (SIL OFL 1.1,
+MIT, see `LICENSE`. Third-party pieces keep their own terms: HyperFrames (Apache 2.0), GSAP and its plugins (the
+[standard "no charge" license](https://gsap.com/standard-license), installed from npm), the preset fonts (SIL OFL 1.1,
 bundled in `toolkit/compose/fonts/`), edge-tts (GPL-3.0, installed separately at run time; it uses a Microsoft
 service without an SLA, so check that service's terms before commercial use), and each track of the HeyGen
 catalog (its own license).

@@ -215,6 +215,10 @@ for (const d of ['compositions', 'assets/clips', 'assets/audio', 'assets/fonts']
 rmSync(join(comp, 'assets', 'fonts'), { recursive: true, force: true });
 mkdirSync(join(comp, 'assets', 'fonts'), { recursive: true });
 for (const f of S.fonts) cpSync(join(HERE, 'fonts', f.file), join(comp, 'assets', 'fonts', f.file));
+// GSAP and its plugins travel with the composition (package.json pins the version): the render needs no network.
+const GSAP = ['gsap', 'DrawSVGPlugin', 'MorphSVGPlugin', 'SplitText'];
+mkdirSync(join(comp, 'assets', 'vendor'), { recursive: true });
+for (const f of GSAP) cpSync(join(HERE, '..', '..', 'node_modules', 'gsap', 'dist', `${f}.min.js`), join(comp, 'assets', 'vendor', `${f}.min.js`));
 cpSync(join(build, 'audio'), join(comp, 'assets', 'audio'), { recursive: true });
 if (existsSync(join(project, 'assets'))) cpSync(join(project, 'assets'), join(comp, 'assets'), { recursive: true });
 writeFileSync(join(comp, 'hyperframes.json'), JSON.stringify({
@@ -269,11 +273,8 @@ writeFileSync(join(comp, 'index.html'), `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/DrawSVGPlugin.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/MorphSVGPlugin.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-    <script>gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);</script>
+    ${GSAP.map((f) => `<script src="assets/vendor/${f}.min.js"></script>`).join('\n    ')}
+    <script>gsap.registerPlugin(${GSAP.slice(1).join(', ')});</script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1920px; height: 1080px; overflow: hidden; background: ${theme.bg}; }
