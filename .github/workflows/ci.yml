@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The unit tests import only the toolkit's own modules: no npm install, no browser.
+      - name: Unit tests
+        run: npm test
+      - name: Tracked files are in English
+        run: scripts/check-english.sh
+      - name: Commit messages are in English and credit no tool
+        run: |
+          for c in $(git rev-list HEAD); do
+            git log -1 --format=%B "$c" > "$RUNNER_TEMP/msg"
+            .githooks/commit-msg "$RUNNER_TEMP/msg" || { echo "in commit $c"; exit 1; }
+          done

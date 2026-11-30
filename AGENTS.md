@@ -55,4 +55,4 @@ For a change to the framework itself (anything git tracks), whatever language th
 - **Commits:** Conventional Commits (`feat(compose): …`), one subject each, credited to their human author alone.
   The message ends at its body: an agent or tool adds no `Co-Authored-By` trailer and no "Generated with" line.
 - **Checks:** `git config core.hooksPath .githooks` once per clone turns on the `commit-msg` hook that enforces
-  both rules; `scripts/check-english.sh` checks the tracked files.
+  both rules; `scripts/check-english.sh` checks the tracked files. `npm test` runs the unit tests; CI runs all three.
