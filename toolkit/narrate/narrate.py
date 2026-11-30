@@ -26,9 +26,19 @@ RATE_HZ = 24000  # mono s16le
 
 
 def scenes(project: Path) -> dict[str, list[str]]:
+    """The phrases of each `### <scene>` section, in script order. A section owns the text up to the next heading, so a
+    scene without a narration block is an error instead of taking the next scene's block."""
     text = (project / "script.md").read_text()
-    found = re.findall(r"^### (\S+)\n.*?```narration\n(.*?)\n```", text, re.S | re.M)
-    return {scene: [" ".join(l.split()) for l in lines.splitlines() if l.strip()] for scene, lines in found}
+    out, missing = {}, []
+    for name, body in re.findall(r"^### (\S+)\n(.*?)(?=^### |\Z)", text, re.S | re.M):
+        block = re.search(r"```narration\n(.*?)\n```", body, re.S)
+        if block:
+            out[name] = [" ".join(l.split()) for l in block[1].splitlines() if l.strip()]
+        else:
+            missing.append(f"### {name}")
+    if missing:
+        raise SystemExit(f"script.md: no narration block under {', '.join(missing)}")
+    return out
 
 
 def to_pcm(data: bytes) -> bytes:
@@ -173,4 +183,5 @@ async def main() -> None:
     print(f"{total:7.1f}s  total ({total / 60:.1f} min)")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
