@@ -78,12 +78,22 @@ them first and write a motion scene when the idea needs something they do not dr
 `bin/spielbot snapshot <project> --at <t>` at the end of each phrase: each part present, no text outside the frame
 or over another, the highlighted thing named in text or by an icon.
 
-## Skills worth installing
+## Skills
 
-They teach the agent the two tools every drawn scene is made of; a motion scene written with them needs fewer
-retakes.
+`bin/spielbot doctor --fix` installs these into the project (`package.json` → `skills`, pinned by
+`skills-lock.json`). Load the one a scene needs before writing it:
 
-- `bin/spielbot hf skills` installs the HyperFrames skills (the render contract, the CLI, the registry) and the GSAP
-  ones for the coding tools it finds.
-- `npx skills add https://github.com/greensock/gsap-skills`: the official GSAP skills alone (timelines, plugins,
-  performance).
+| scene needs | skill |
+|---|---|
+| the motion language of the video: tone, pacing, what moves and what stays still | `motion-art-direction` |
+| a duration, a curve, a stagger, motion that feels stiff or floaty | `animation-principles` |
+| layout, focal point, safe areas, where things enter and leave, a camera move | `shot-composition` |
+| a diagram or flow that builds step by step | `diagram-animation` |
+| a headline, a word that changes, text on a path | `kinetic-typography` |
+| GSAP API: tweens, timeline positions, plugins (SplitText, DrawSVG, MorphSVG), utils, performance | `gsap-core`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` |
+| a named ready-made effect, the render contract, the CLI | `hyperframes-registry`, `hyperframes`, `hyperframes-cli` |
+
+This document, the `K` kit and the HyperFrames render contract win over any skill. Take decisions from the skills
+(durations, curves, layout, what to cut), never the stack: no Remotion, Framer Motion or After Effects code, no CSS
+transitions or keyframes, no ScrollTrigger, no `repeat: -1`. Their timing tables are for UI; in a video, the phrase
+sets when a part appears and the preset sets how it moves.

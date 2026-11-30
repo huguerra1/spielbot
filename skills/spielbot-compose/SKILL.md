@@ -7,7 +7,8 @@ description: Phase 6 of a spielbot video. Use to build the HyperFrames compositi
 
 1. **Music** (when the brief asks for it): get tracks as in `docs/music.md` and map them in `project.json` →
    `music.tracks`, one per chapter by default.
-2. **Motion scenes:** write each in `motion.mjs` following `docs/motion.md` (the `K` kit, one idea per beat).
+2. **Motion scenes:** write each in `motion.mjs` following `docs/motion.md` (the `K` kit, one idea per beat). Load
+   the skills its "Skills" table names for the scene before writing it.
 3. **Build.** `bin/spielbot build <project>` (add `--no-video` when only cards, music or captions changed). It
    prints one line per scene with its start, length and kind.
 4. **Check.** `bin/spielbot check <project>` prints JSON: `ok` must be true. Fix each error; weigh each warning.

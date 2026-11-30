@@ -46,6 +46,27 @@ For app walkthroughs you also need the app running in a **local, staging or demo
 production), and test credentials if it has a login. The agent asks for them; you put them in the project's `.env`
 yourself, so they never pass through the chat.
 
+## Setup and updates
+
+`bin/spielbot doctor --fix` installs everything that needs no password and prints the command for the rest. Every
+dependency is pinned in the repository, so a fresh clone gets the versions the framework was tested with:
+
+| Dependency | Pinned in | Install | Update |
+|---|---|---|---|
+| npm packages (HyperFrames, GSAP, Playwright, Lucide, the `skills` CLI) | `package.json`, `package-lock.json` | `npm install` | change the version in `package.json`, then `npm install` |
+| Chromium for Playwright | the `playwright-core` version | `npx playwright-core install chromium` | follows `playwright-core` |
+| ffmpeg, Python, uv | your system | see the table above | your package manager |
+| agent skills (HyperFrames, GSAP, motion design) | `package.json` → `skills`, `skills-lock.json` | `bin/spielbot skills sync` | `bin/spielbot skills update`, then review the lock diff |
+
+Agent skills are installed into the project, not copied into the repository: the real folders live in
+`.agents/skills/` (read by Codex and OpenCode) with links in `.claude/skills/`, both git-ignored except the phase
+skills. The HyperFrames skills come from the npm package, so they always match its version. `docs/motion.md` says
+which skill helps with which kind of scene. To add a skill, add it to the `skills` field and run
+`npx skills experimental_sync -y -a claude-code`, which records it in `skills-lock.json`.
+
+To upgrade HyperFrames, change its version in `package.json` and the `#v<version>` of `hyperframes-registry` in the
+`skills` field, then run `npm install`, `npx skills experimental_sync -y -a claude-code` and `npm test`.
+
 ## How it works
 
 **One phrase, one beat.** Every line of narration is paired with one on-screen action. The voice is generated
@@ -118,7 +139,8 @@ Not built yet, in rough order:
 | Path | Contents |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | the agent's entry point: role, phases, rules |
-| `skills/` | one skill per phase (also linked as `.claude/skills` and `.agents/skills`) |
+| `skills/` | one skill per phase, linked from `.claude/skills/` and `.agents/skills/` beside the installed ones |
+| `skills-lock.json` | the exact commit and hash of every installed agent skill |
 | `tests/`, `scripts/`, `.githooks/` | unit tests (`npm test`) and the checks that keep the repository in English |
 | `docs/` | principles, project format, voices, music, pitfalls |
 | `toolkit/` | narration, capture, composition and render engines |
@@ -135,11 +157,12 @@ Not built yet, in rough order:
 | Music | the free HeyGen catalog through HyperFrames `media-use`, or your own files |
 | Audio and video processing | [ffmpeg](https://ffmpeg.org) |
 | Composition and render | [HyperFrames](https://hyperframes.heygen.com) (HTML to video) and [GSAP](https://gsap.com) |
+| Agent skills | [skills](https://github.com/vercel-labs/skills) CLI; [GSAP skills](https://github.com/greensock/gsap-skills), [iart.ai motion skills](https://github.com/iart-ai/motion-skills) and the HyperFrames skills |
 
 ## License
 
 MIT, see `LICENSE`. Third-party pieces keep their own terms: HyperFrames (Apache 2.0), GSAP and its plugins (the
-[standard "no charge" license](https://gsap.com/standard-license), installed from npm), Lucide icons (ISC), the preset fonts (SIL OFL 1.1,
+[standard "no charge" license](https://gsap.com/standard-license), installed from npm), Lucide icons (ISC), the agent skills (MIT, fetched at setup), the preset fonts (SIL OFL 1.1,
 bundled in `toolkit/compose/fonts/`), edge-tts (GPL-3.0, installed separately at run time; it uses a Microsoft
 service without an SLA, so check that service's terms before commercial use), and each track of the HeyGen
 catalog (its own license).
