@@ -56,3 +56,5 @@ For a change to the framework itself (anything git tracks), whatever language th
   The message ends at its body: an agent or tool adds no `Co-Authored-By` trailer and no "Generated with" line.
 - **Checks:** `git config core.hooksPath .githooks` once per clone turns on the `commit-msg` hook that enforces
   both rules; `scripts/check-english.sh` checks the tracked files. `npm test` runs the unit tests; CI runs all three.
+  `npm run check` is the local health check before a commit: `bin/spielbot doctor` (toolchain, npm packages,
+  Chromium, agent skills), then the unit tests, then the English check. It must end without an error.
