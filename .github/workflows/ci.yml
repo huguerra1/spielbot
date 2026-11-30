@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # The unit tests import only the toolkit's own modules: no npm install, no browser.
+      # The icon tests read lucide-static; nothing needs a browser, so install scripts are skipped.
+      - name: Dependencies
+        run: npm ci --ignore-scripts
       - name: Unit tests
         run: npm test
       - name: Tracked files are in English
