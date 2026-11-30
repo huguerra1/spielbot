@@ -54,7 +54,8 @@ export async function record(browser, state, s, build, scene, { setup, beats }, 
     const tmp = join(clips, `.tmp-${scene}`);
     const ctx = await browser.newContext(contextOptions(s, {
         storageState: state,
-        ...(probe ? {} : { recordVideo: { dir: tmp, size: VIEWPORT } }),
+        // 30 fps, the composition's rate (the default is 25, which the conversion had to pad with repeated frames).
+        ...(probe ? {} : { recordVideo: { dir: tmp, size: VIEWPORT, fps: 30 } }),
     }));
     await prepare?.(ctx, s);
     const page = await ctx.newPage();
