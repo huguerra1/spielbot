@@ -248,17 +248,27 @@ function table({ id, f, c, T, lang }) {
 function flow({ id, f, c, T }) {
     need(c, 'steps', 'flow');
     const st = c.steps.slice(0, 5).map((s) => (Array.isArray(s) ? { name: s[0], sub: s[1] } : s)), n = st.length;
-    const gapX = 80, w = Math.min(320, (1600 - (n - 1) * gapX) / n), hgt = 160, y = 470;
+    const gapX = 80, w = Math.min(320, (1600 - (n - 1) * gapX) / n);
+    // Every node gets the height of the tallest one, estimated from its wrapped lines (Hanken-like widths), so a
+    // step whose name or sub wraps keeps the same padding as its siblings. Right padding clears the check badge.
+    // One name size for all nodes: 32 px, smaller when the longest word of a name would not fit its node.
+    // The check badge sits on the corner, outside the text box; narrow nodes stack the icon above the name.
+    const padY = 28, padL = 24, padR = 24, stack = w < 300, room = (s) => w - padL - padR - (s.icon && !stack ? 48 : 0);
+    const longest = (t) => Math.max(...String(t).split(/\s+/).map((x) => x.length));
+    const np = Math.floor(Math.min(32, ...st.map((s) => room(s) / (longest(s.name) * 0.6)))), sp = Math.min(24, np);
+    const lines = (text, px, r) => Math.max(1, Math.ceil((text.length * px * 0.56) / r));
+    const tall = (s) => (s.icon && stack ? 46 : 0) + lines(s.name, np, room(s)) * np * 1.1 + (s.sub ? 10 + lines(s.sub, sp, room(s)) * sp * 1.2 : 0);
+    const hgt = Math.max(160, Math.ceil(2 * padY + Math.max(...st.map(tall)))), y = Math.round(550 - hgt / 2);
     const cxs = st.map((_, i) => 960 + (i - (n - 1) / 2) * (w + gapX));
     const b = beats(f, n, 0.3, 1.8);
     const svg = `${st.slice(1).map((_, i) => `<path id="${id}-k${i}" d="M${cxs[i] + w / 2 + 8} ${y + hgt / 2}H${cxs[i + 1] - w / 2 - 14}" fill="none" stroke="${T.mut}" stroke-width="3"/>
         <path id="${id}-ah${i}" d="M${cxs[i + 1] - w / 2 - 24} ${y + hgt / 2 - 10}l12 10-12 10" fill="none" stroke="${T.mut}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>`).join('')}
       <circle id="${id}-pk" r="12" fill="${T.hi}" stroke="${T.bg}" stroke-width="4" opacity="0"/>`;
     const html = `${head(id, T, c)}
-      ${st.map((s, i) => `<div id="${id}-n${i}" style="position:absolute;left:${cxs[i] - w / 2}px;top:${y}px;width:${w}px;height:${hgt}px;border-radius:${T.r}px;background:${T.surf};border:2px solid ${T.line};display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 22px;color:${T.mut}">
-        <div style="display:flex;align-items:center;gap:12px">${s.icon ? icon(s.icon, 36) : ''}<span class="nt" style="${body(T, 32, 600, 1.1)};color:${T.ink}">${esc(s.name)}</span></div>
-        ${s.sub ? `<span style="${body(T, 24, 400, 1.2)};color:${T.mut};${s.icon ? 'padding-left:48px' : ''}">${esc(s.sub)}</span>` : ''}
-        <span class="ok" style="position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:999px;background:${T.hi};color:${T.onHi};display:grid;place-items:center;opacity:0">${icon('check', 22)}</span></div>`).join('')}`;
+      ${st.map((s, i) => `<div id="${id}-n${i}" style="position:absolute;left:${cxs[i] - w / 2}px;top:${y}px;width:${w}px;height:${hgt}px;border-radius:${T.r}px;background:${T.surf};border:2px solid ${T.line};display:flex;flex-direction:column;justify-content:center;gap:10px;padding:${padY}px ${padR}px ${padY}px ${padL}px;color:${T.mut}">
+        <div style="display:flex;${stack ? 'flex-direction:column;align-items:flex-start;gap:10px' : 'align-items:center;gap:12px'}">${s.icon ? icon(s.icon, 36) : ''}<span class="nt" style="${body(T, np, 600, 1.1)};color:${T.ink}">${esc(s.name)}</span></div>
+        ${s.sub ? `<span style="${body(T, sp, 400, 1.2)};color:${T.mut};${s.icon && !stack ? 'padding-left:48px' : ''}">${esc(s.sub)}</span>` : ''}
+        <span class="ok" style="position:absolute;right:-14px;top:-14px;width:36px;height:36px;border-radius:999px;background:${T.hi};color:${T.onHi};display:grid;place-items:center;opacity:0">${icon('check', 22)}</span></div>`).join('')}`;
     const on = (i, t) => `tl.to("#${id}-n${i}", { borderColor: T.hi, borderWidth: 4, duration: 0.3 }, ${t});
     tl.to("#${id}-n${i} .nt", { fontWeight: 800, duration: 0.3 }, ${t});
     tl.fromTo("#${id}-n${i}", { scale: 1 }, { scale: 1.04, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, ${t});`;

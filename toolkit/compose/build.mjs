@@ -295,7 +295,8 @@ writeFileSync(join(build, 'chapters.txt'), chapterLines(cfg.title ?? 'Intro', ch
 const music = soundtrack({ project, comp, music: cfg.music, starts, total, loud: (s) => Boolean(cards[s]) });
 
 // Captions: one group per chunk, one visible at a time (the next starts where the previous ends).
-// captionsStyle "word": the words wait dimmed, each lights when it is spoken, and the current one is underlined.
+// captionsStyle "word": the words wait dimmed, each lights when it is spoken, and the current one is underlined
+// (unless "captionsUnderline": false).
 const wordy = cfg.captionsStyle === 'word' && caps.every((l) => l.words);
 if (cfg.captionsStyle === 'word' && !wordy) console.warn('captionsStyle "word" needs word timings: run spielbot narrate again; using "phrase"');
 const capShown = (i) => r2(Math.max(0.3, (caps[i + 1] && caps[i + 1].start < caps[i].end + 0.8 ? caps[i + 1].start : caps[i].end + 0.3) - caps[i].start));
@@ -320,8 +321,8 @@ writeFileSync(join(comp, 'compositions', 'captions.html'), `<template>
       const el = "#cap" + i + "-w" + j;
       tl.to(el, { opacity: 1, duration: 0.1 }, t);
       // The underline is in the caption's own ink: an accent can sit too close to a preset's caption ground.
-      tl.set(el, { boxShadow: "inset 0 -4px 0 ${CH.cap.ink}" }, t);
-      tl.set(el, { boxShadow: "inset 0 0 0 rgba(0,0,0,0)" }, ts[j + 1]);
+${cfg.captionsUnderline === false ? '' : `      tl.set(el, { boxShadow: "inset 0 -4px 0 ${CH.cap.ink}" }, t);
+      tl.set(el, { boxShadow: "inset 0 0 0 rgba(0,0,0,0)" }, ts[j + 1]);`}
     }));` : ''}
     window.__timelines["captions"] = tl;
   </script>
