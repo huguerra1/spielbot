@@ -14,10 +14,10 @@ A good default is one track per chapter, with the change on the chapter card.
 ## Free catalog (HeyGen, via HyperFrames)
 
 Needs the heygen CLI and a free HyperFrames sign-in (`bin/spielbot doctor` reports both; the user runs
-`! npx hyperframes auth login`). From the project folder:
+`! bin/spielbot hf auth login`). `bin/spielbot hf` is the pinned HyperFrames CLI:
 
 ```
-npx --yes hyperframes@0.9.16 media-use resolve --type bgm --provider heygen --intent "<mood, tempo, no vocals>" --project .
+bin/spielbot hf media-use resolve --type bgm --provider heygen --intent "<mood, tempo, no vocals>" --project <project>
 ```
 
 It prints `resolved bgm_00N → .media/audio/bgm/bgm_00N.wav`. Use that path in `music.tracks`. Resolve several

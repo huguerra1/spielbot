@@ -2,7 +2,8 @@
 # spielbot: one entry point for every toolkit step. Run `bin/spielbot help`.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
-HF="npx --yes hyperframes@${HYPERFRAMES_VERSION:-0.9.16}"
+# HyperFrames is the version package.json pins; HYPERFRAMES_VERSION tries another one through npx.
+HF="$ROOT/node_modules/.bin/hyperframes"; [ -n "${HYPERFRAMES_VERSION:-}" ] && HF="npx --yes hyperframes@$HYPERFRAMES_VERSION"
 cmd=${1:-help}; shift || true
 
 need_project() {
@@ -37,6 +38,7 @@ case "$cmd" in
               cd "$p/build/composition" && $HF render -o "$p/build/out/$name.mp4" --video-frame-format png --quiet
               ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration -of compact "$p/build/out/$name.mp4"
               ffmpeg -nostats -i "$p/build/out/$name.mp4" -af ebur128 -f null - 2>&1 | grep -A1 'Integrated loudness' | tail -1 ;;
+    hf)       exec $HF "$@" ;;
     progress) need_project "${1:-}"; exec python3 "$ROOT/toolkit/render/progress.py" "$1" ;;
     help|*)   cat <<'USAGE'
 spielbot <command> <project-dir> [args]
@@ -55,6 +57,7 @@ spielbot <command> <project-dir> [args]
   snapshot <project> [--at t …]     hyperframes snapshot
   render <project> [name]           MP4 in build/out/<name>.mp4, then its format and loudness
   progress <project>                frames encoded so far by a running render
+  hf <args…>                        the pinned HyperFrames CLI (catalog, media-use, auth, docs, …)
 USAGE
               ;;
 esac

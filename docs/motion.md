@@ -18,7 +18,7 @@ before writing a motion scene; the `K` kit below covers most scenes without a ha
 - **Real data or labeled example data.** A chart in a product video shows numbers the user supplied; anything else
   says so on screen ("Example data").
 - **Search the HyperFrames registry first** for a named effect (chart race, grain, kinetic type):
-  `npx hyperframes catalog --query <words> --json`, then adapt the block to the preset's tokens.
+  `bin/spielbot hf catalog --query <words> --json`, then adapt the block to the preset's tokens.
 
 ## The scene function
 

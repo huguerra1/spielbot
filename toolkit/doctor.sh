@@ -17,9 +17,11 @@ for t in ffmpeg ffprobe; do command -v $t >/dev/null && ok "$t" || bad "$t" "sud
 command -v python3 >/dev/null && ok "python3" || bad "python3" "install Python 3.12+"
 command -v uv >/dev/null && ok "uv" || bad "uv" "curl -LsSf https://astral.sh/uv/install.sh | sh"
 
-if [ -d "$ROOT/node_modules/playwright-core" ]; then ok "playwright-core (npm)"
-elif $fix; then (cd "$ROOT" && npm install --silent) && ok "playwright-core (installed)" || bad "playwright-core" "cd $ROOT && npm install"
-else bad "playwright-core" "cd $ROOT && npm install   (or: spielbot doctor --fix)"; fi
+HF="$ROOT/node_modules/.bin/hyperframes"; [ -n "${HYPERFRAMES_VERSION:-}" ] && HF="npx --yes hyperframes@$HYPERFRAMES_VERSION"
+deps() { [ -d "$ROOT/node_modules/playwright-core" ] && [ -d "$ROOT/node_modules/gsap" ] && [ -x "$ROOT/node_modules/.bin/hyperframes" ]; }
+if deps; then ok "npm dependencies (playwright-core, gsap, hyperframes)"
+elif $fix; then (cd "$ROOT" && npm install --silent) && deps && ok "npm dependencies (installed)" || bad "npm dependencies" "cd $ROOT && npm install"
+else bad "npm dependencies" "cd $ROOT && npm install   (or: spielbot doctor --fix)"; fi
 
 if [ -d "$ROOT/node_modules/playwright-core" ]; then
     exe=$(cd "$ROOT" && node -e "import('playwright-core').then(m => console.log(m.chromium.executablePath()))" 2>/dev/null)
@@ -28,14 +30,14 @@ if [ -d "$ROOT/node_modules/playwright-core" ]; then
     else bad "chromium for playwright" "cd $ROOT && npx playwright-core install chromium   (or: spielbot doctor --fix)"; fi
 fi
 
-if v=$(npx --yes "hyperframes@${HYPERFRAMES_VERSION:-0.9.16}" --version 2>/dev/null | tail -1) && [ -n "$v" ]; then ok "hyperframes $v"
-else bad "hyperframes" "check network access to the npm registry (npx downloads it on first use)"; fi
+if v=$($HF --version 2>/dev/null | tail -1) && [ -n "$v" ]; then ok "hyperframes $v"
+else bad "hyperframes" "cd $ROOT && npm install   (with HYPERFRAMES_VERSION set: check access to the npm registry)"; fi
 
 echo "optional"
 if command -v heygen >/dev/null; then ok "heygen CLI (music catalog)"
 else warn "heygen CLI" "only for background music: curl -fsSL https://static.heygen.ai/cli/install.sh | bash"; fi
-if npx --yes "hyperframes@${HYPERFRAMES_VERSION:-0.9.16}" auth status 2>/dev/null | grep -q '^Account:'; then ok "hyperframes sign-in (music catalog)"
-else warn "hyperframes sign-in" "only for background music; the user runs: ! npx hyperframes auth login"; fi
+if $HF auth status 2>/dev/null | grep -q '^Account:'; then ok "hyperframes sign-in (music catalog)"
+else warn "hyperframes sign-in" "only for background music; the user runs: ! bin/spielbot hf auth login"; fi
 [ -n "${ELEVENLABS_API_KEY:-}" ] && ok "ELEVENLABS_API_KEY set (paid voice)" || warn "ELEVENLABS_API_KEY" "only for the paid voice; the user runs: ! export ELEVENLABS_API_KEY=..."
 
 echo
