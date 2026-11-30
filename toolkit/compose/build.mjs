@@ -319,7 +319,8 @@ writeFileSync(join(comp, 'compositions', 'captions.html'), `<template>
     W.forEach((ts, i) => ts.slice(0, -1).forEach((t, j) => {
       const el = "#cap" + i + "-w" + j;
       tl.to(el, { opacity: 1, duration: 0.1 }, t);
-      tl.set(el, { boxShadow: "inset 0 -4px 0 ${CH.strong.bg}" }, t);
+      // The underline is in the caption's own ink: an accent can sit too close to a preset's caption ground.
+      tl.set(el, { boxShadow: "inset 0 -4px 0 ${CH.cap.ink}" }, t);
       tl.set(el, { boxShadow: "inset 0 0 0 rgba(0,0,0,0)" }, ts[j + 1]);
     }));` : ''}
     window.__timelines["captions"] = tl;
