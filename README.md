@@ -68,8 +68,8 @@ To upgrade HyperFrames, change its version in `package.json` and the `#v<version
 `skills` field, then run `npm install`, `npx skills experimental_sync -y -a claude-code` and `npm run check`.
 
 To check that a clone is healthy, run `npm run check`: `bin/spielbot doctor` (toolchain, npm packages, Chromium and
-agent skills), the unit tests and the English check, in that order; it stops at the first failure. CI runs the last
-two only.
+agent skills), the unit tests and the English check, in that order; it stops at the first failure. CI runs
+`bin/spielbot doctor --fix` on a clean runner and then the same check.
 
 ## How it works
 

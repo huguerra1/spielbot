@@ -18,13 +18,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # The icon tests read lucide-static; nothing needs a browser, so install scripts are skipped.
+      - uses: astral-sh/setup-uv@v6
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Dependencies
         run: npm ci --ignore-scripts
-      - name: Unit tests
-        run: npm test
-      - name: Tracked files are in English
-        run: scripts/check-english.sh
+      # The setup a new user runs: Chromium and the agent skills pinned in skills-lock.json, from a clean runner.
+      - name: Doctor
+        run: bin/spielbot doctor --fix
+      - name: Health check (doctor, unit tests, English)
+        run: npm run check
       - name: Commit messages are in English and credit no tool
         run: |
           for c in $(git rev-list HEAD); do
