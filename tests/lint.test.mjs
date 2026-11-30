@@ -1,0 +1,89 @@
+// Unit tests of toolkit/lint.mjs. Run: node --test
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { check, lint, parseScript } from '../toolkit/lint.mjs';
+
+const SCRIPT = `# Script
+
+### 00-intro
+
+- **Kind:** card (title)
+
+\`\`\`narration
+Hello.
+A subtitle.
+\`\`\`
+
+### 01-app
+
+- **Kind:** app
+
+\`\`\`narration
+One.
+Two.
+\`\`\`
+
+### 02-how
+
+- **Kind:** motion
+
+\`\`\`narration
+Three.
+\`\`\`
+`;
+const beat = async () => {};
+const good = () => ({
+    scenes: parseScript(SCRIPT),
+    cfg: { cards: { '00-intro': { type: 'title', title: 'Hello' } } },
+    app: { '01-app': { beats: [beat, beat] } },
+    motion: { '02-how': () => ({}) },
+    exists: () => true,
+});
+
+test('parseScript reads the id, kind, card type and phrases of each scene', () => {
+    assert.deepEqual(parseScript(SCRIPT)[0], { id: '00-intro', kind: 'card', type: 'title', phrases: ['Hello.', 'A subtitle.'] });
+    assert.deepEqual(parseScript(SCRIPT).map((s) => s.kind), ['card', 'app', 'motion']);
+});
+
+test('a consistent project has no errors', () => {
+    assert.deepEqual(check(good()), { errors: [], warnings: [] });
+});
+
+test('a scene without a narration block is an error', () => {
+    const p = { ...good(), scenes: parseScript('### 00-intro\n\n- **Kind:** card (title)\n') };
+    assert.match(check(p).errors.join('\n'), /00-intro: no narration block/);
+});
+
+test('an app scene needs one beat per phrase', () => {
+    const p = { ...good(), app: { '01-app': { beats: [beat] } } };
+    assert.match(check(p).errors.join('\n'), /01-app: 1 beat\(s\) in scenes\.mjs for 2 phrase\(s\)/);
+});
+
+test('a card scene needs its card in project.json, of a known type, with its fields', () => {
+    assert.match(check({ ...good(), cfg: { cards: {} } }).errors.join('\n'), /00-intro: no card in project\.json/);
+    assert.match(check({ ...good(), cfg: { cards: { '00-intro': { type: 'poster' } } } }).errors.join('\n'), /00-intro: unknown card type "poster"/);
+    assert.match(check({ ...good(), cfg: { cards: { '00-intro': { type: 'list', title: 'x' } } } }).errors.join('\n'), /00-intro: card list needs "items"/);
+});
+
+test('a scene whose other half is not written yet is a warning: the script comes first', () => {
+    const { errors, warnings } = check({ ...good(), app: {}, motion: {} });
+    assert.deepEqual(errors, []);
+    assert.match(warnings.join('\n'), /01-app: no beats in scenes\.mjs yet/);
+    assert.match(warnings.join('\n'), /02-how: no scene in motion\.mjs yet/);
+});
+
+test('an entry for a scene the script does not have is a warning', () => {
+    const p = good();
+    p.cfg.badges = { '09-gone': [] };
+    assert.match(check(p).warnings.join('\n'), /badges: "09-gone" is not a scene of script\.md/);
+});
+
+test('a missing music file is a warning, as the build skips the music', () => {
+    const p = { ...good(), exists: () => false };
+    p.cfg.music = { tracks: { '00-intro': 'assets/music/a.mp3' } };
+    assert.match(check(p).warnings.join('\n'), /music: assets\/music\/a\.mp3 is missing/);
+});
+
+test('the hello example is consistent', async () => {
+    assert.deepEqual((await lint(new URL('../examples/hello', import.meta.url).pathname)).errors, []);
+});

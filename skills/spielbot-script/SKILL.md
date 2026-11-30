@@ -18,9 +18,9 @@ Write `script.md` and `project.json` from the brief. Read `docs/principles.md` a
 4. **project.json.** Language, voice, app settings, `style` from the brief, every card's text and data (a chart,
    table, flow or big number is a data card, `docs/project-format.md`), badges. Leave `music.tracks` empty until
    compose.
-5. **Self-check.** Every scene has a Kind and a narration block; every app scene's beat count equals its phrase
-   count; every card scene exists in `project.json` → `cards`; every motion scene is planned for `motion.mjs`.
-   Estimate the length at about 2.6 words per second plus 0.7 s per phrase and compare with the brief.
+5. **Self-check.** `bin/spielbot lint <project>` prints no `error`: every scene has a Kind and a narration block
+   and every card scene has its card in `project.json`, with its fields. Its last line estimates the length:
+   compare it with the brief. A `warn` for beats or a motion scene "not written yet" is expected at this phase.
 6. Show the script with the estimated length, and wait.
 
 **Gate:** the user approves the script. Next: `spielbot-explore` when there are app scenes, else `spielbot-voice`.

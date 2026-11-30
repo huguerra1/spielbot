@@ -9,7 +9,7 @@ description: Phase 4 of a spielbot video. Use to choose a voice and generate nar
    `build/samples/`, and give the user the paths to listen to. Paid engines need the user's yes first, with the
    character count of the whole script.
 2. Set the chosen voice in `project.json` → `voice`.
-3. **Narrate.** With app scenes, make sure `build/beats.json` is fresh (from the last `probe`), then
+3. **Narrate.** `bin/spielbot lint <project>` first: no `error`, and no `warn` about beats. With app scenes, make sure `build/beats.json` is fresh (from the last `probe`), then
    `bin/spielbot narrate <project>`. It prints each scene's length and the total.
 4. Listen-check without ears: phrases with odd pronunciation are usually numbers, acronyms and foreign words.
    Rewrite those phrases the way they should sound and regenerate only their scenes

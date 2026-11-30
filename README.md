@@ -84,6 +84,7 @@ The agent drives everything through one command, and you can too:
 ```bash
 bin/spielbot help
 bin/spielbot new my-video                 # projects/my-video from the template
+bin/spielbot lint     projects/my-video   # the script against cards, beats and motion scenes
 bin/spielbot probe    projects/my-video   # measure each on-screen action
 bin/spielbot narrate  projects/my-video   # voice + timings
 bin/spielbot record   projects/my-video   # record the app scenes
