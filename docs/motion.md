@@ -77,3 +77,13 @@ them first and write a motion scene when the idea needs something they do not dr
 
 `bin/spielbot snapshot <project> --at <t>` at the end of each phrase: each part present, no text outside the frame
 or over another, the highlighted thing named in text or by an icon.
+
+## Skills worth installing
+
+They teach the agent the two tools every drawn scene is made of; a motion scene written with them needs fewer
+retakes.
+
+- `bin/spielbot hf skills` installs the HyperFrames skills (the render contract, the CLI, the registry) and the GSAP
+  ones for the coding tools it finds.
+- `npx skills add https://github.com/greensock/gsap-skills`: the official GSAP skills alone (timelines, plugins,
+  performance).

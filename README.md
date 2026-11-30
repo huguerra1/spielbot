@@ -68,7 +68,7 @@ script.md ──► voice (timings.json) ──► screen capture ──► comp
 | 4. Voice | narration audio and the timing table | a voice sample |
 | 5. Capture | records each app scene and checks the frame at the end of every phrase | — |
 | 6. Compose | chapters, captions, cursor, music; a live preview | the preview |
-| 7. Render | the MP4, verified (format, duration, loudness) and delivered | — |
+| 7. Render | the MP4 at -16 LUFS with subtitles (SRT, VTT) and a chapter list, verified and delivered | — |
 | 8. Update | regenerates only the scenes that changed | the preview |
 
 A video can mix three kinds of scenes:
@@ -101,12 +101,25 @@ bin/spielbot narrate examples/hello && bin/spielbot record examples/hello \
   && bin/spielbot build examples/hello && bin/spielbot render examples/hello hello
 ```
 
+## Roadmap
+
+Not built yet, in rough order:
+
+- transitions from the HyperFrames registry on chapter cuts. The overlay kind covers the cut, so the clock does not
+  move; the shader kind needs two scenes on screen at once, which the timeline does not have;
+- a local voice engine (Kokoro through `hyperframes tts`), aligned word by word, for videos that cannot depend on a
+  remote service;
+- vertical and square formats: every card and preset is laid out for 1920x1080 today;
+- sound effects (a click, a whoosh on a chapter) and Lottie animations in motion scenes;
+- chapter labels in more languages, a gallery of the ten presets in this README, and Windows support.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | the agent's entry point: role, phases, rules |
 | `skills/` | one skill per phase (also linked as `.claude/skills` and `.agents/skills`) |
+| `tests/`, `scripts/`, `.githooks/` | unit tests (`npm test`) and the checks that keep the repository in English |
 | `docs/` | principles, project format, voices, music, pitfalls |
 | `toolkit/` | narration, capture, composition and render engines |
 | `templates/project/` | the starting files of a new video |
