@@ -37,7 +37,8 @@ rendered frame by frame, so every animation must be deterministic.
 
 - Card types: `title`, `chapter`, `list`, `closing`, and the data cards `bars`, `line`, `donut`, `table`, `flow`,
   `stat`; custom drawn scenes in a project's `motion.mjs`.
-- Overlays on recorded scenes: captions, badges (icon + text), a URL pill, a drawn cursor with click ripples.
+- Overlays on recorded scenes: captions, badges (icon + text), a drawn cursor with click ripples, numbered callouts
+  around real elements.
 - Each card part appears when its phrase starts (`f[i]`); chapter cards carry no captions.
 - Fonts and assets are embedded in the composition (offline, reproducible render).
 - Language of the video follows the brief (pt-BR and en-US in use); titles must survive long words.

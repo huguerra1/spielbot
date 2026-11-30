@@ -73,7 +73,7 @@ script.md ──► voice (timings.json) ──► screen capture ──► comp
 
 A video can mix three kinds of scenes:
 
-- **app**: a real recording of your web app, with a smooth cursor and click ripples drawn on top;
+- **app**: a real recording of your web app, with a smooth cursor, click ripples and numbered callouts drawn on top;
 - **card**: an animated title, chapter, list or closing card, or a data card (bars, line, donut, table, flow, big number);
 - **motion**: a custom animated diagram for ideas that have no screen.
 

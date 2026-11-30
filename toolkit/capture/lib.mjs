@@ -90,6 +90,8 @@ export async function record(browser, state, s, build, scene, { setup, beats }, 
         if (video) {
             renameSync(await video.path(), join(clips, `${scene}.webm`));
             writeFileSync(join(clips, `${scene}.json`), JSON.stringify({ start: (t0 - videoStart) / 1000, late, durations, marks,
+                // { t (s, same clock as the trail), x, y, w, h (the element, video px), text, hold (s) }
+                callouts: h.callouts.map((c) => ({ ...c, t: Math.round((c.t - t0) / 10) / 100 })),
                 // [t (s since phrase 1 starts; negative = setup, cut away), x, y, m|c|d|u]
                 trail: h.trail.map(([t, x, y, k]) => [Math.round((t - t0) / 10) / 100, x, y, k]) }));
         }
@@ -124,7 +126,7 @@ export function helpers(page, s) {
         pos = { x, y };
     };
     // Scrolls only when the target is off screen: scrollIntoViewIfNeeded hangs on some triggers inside modals.
-    const go = async (loc) => {
+    const find = async (loc) => {
         const el = typeof loc === 'string' ? page.locator(loc).first() : loc;
         await el.waitFor({ state: 'visible', timeout: 10000 }).catch((e) => {
             throw new Error(`${el}: ${e.message.split('\n')[0]}`);
@@ -136,14 +138,29 @@ export function helpers(page, s) {
             b = await el.boundingBox();
         }
         if (!b) throw new Error(`no box for ${loc}`);
+        return [el, b];
+    };
+    const go = async (loc) => {
+        const [el, b] = await find(loc);
         await move(b.x + b.width / 2, b.y + b.height / 2);
         return el;
     };
+    const callouts = [];
     const press = async (x, y) => { note('c'); await page.mouse.click(x, y); };
     return {
         trail,
+        callouts,
         wait,
         go,
+        /**
+         * Points at an element without touching it: the composition outlines it and tags it with a number and `text`
+         * for `hold` ms, and the camera eases in on it. The beat waits those `hold` ms.
+         */
+        callout: async (loc, text = '', hold = 2000) => {
+            const [, b] = await find(loc);
+            callouts.push({ t: Date.now(), x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), text, hold: hold / 1000 });
+            await wait(hold);
+        },
         move,
         down: async () => { note('d'); await page.mouse.down(); },
         up: async () => { note('u'); await page.mouse.up(); },

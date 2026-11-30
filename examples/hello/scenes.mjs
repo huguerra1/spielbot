@@ -3,7 +3,7 @@ export default {
     '01-add-task': {
         setup: (p, h) => h.open('/', 800),
         beats: [
-            async (p, h) => { await h.go(p.locator('#empty')); await h.wait(1200); },
+            async (p, h) => { await h.callout(p.locator('#empty'), 'An empty board', 1800); },
             async (p, h) => {
                 await h.type(p.locator('#title'), 'Record the product video');
                 await h.wait(300);

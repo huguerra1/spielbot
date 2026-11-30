@@ -96,16 +96,21 @@ function appScene(scene, dur) {
     // Window geometry: 1600 px wide centered, or 1536 under a 44 px browser bar.
     const bar = A.bar ? 44 : 0, W = A.bar ? 1536 : 1600, H = W * 9 / 16, L = (1920 - W) / 2, Tp = (1080 - H - bar) / 2 + bar, k = W / 1920;
     const toScreen = (x, y) => [L + x * k, Tp + y * k];
-    // Camera: clicks closer than 2.5 s share one zoom; it eases in 0.6 s before the first and out 1 s after the last.
+    // Callouts (h.callout): an outline drawn around the element and a numbered tag, in the same layer as the video.
+    const notes = (meta.callouts ?? []).map((n, i) => ({ ...n, n: i + 1, t: r2(n.t + LEAD) })).filter((n) => n.t >= 0 && n.t + 0.5 < dur);
+    // Camera: targets (clicks and callouts) closer than 2.5 s share one zoom; it eases in 0.6 s before the first and
+    // out 1 s after the last click, or as the last callout leaves.
+    const targets = [...clicks.map((p) => ({ a: p[0], b: p[0], x: p[1], y: p[2] })),
+        ...notes.map((n) => ({ a: n.t, b: Math.max(n.t, n.t + n.hold - 1), x: n.x + n.w / 2, y: n.y + n.h / 2 }))].sort((p, q) => p.a - q.a);
     const groups = [];
-    for (const p of clicks) { const g = groups.at(-1); if (g && p[0] - g.at(-1)[0] < 2.5) g.push(p); else groups.push([p]); }
+    for (const p of targets) { const g = groups.at(-1); if (g && p.a - g.at(-1).b < 2.5) g.push(p); else groups.push([p]); }
     // The pan centers the clicks but is clamped: the zoomed window never leaves a gap it could cover.
     const Z = A.zoom, top = Tp - bar, bottom = Tp + H;
     const clamp = (v, lo, hi) => lo <= hi ? Math.min(hi, Math.max(lo, v)) : (lo + hi) / 2;
     const span = (v, a0, a1, size) => (a1 - a0) * Z <= size ? clamp(v, -a0 * Z, size - a1 * Z) : clamp(v, size - a1 * Z, -a0 * Z);
     const cam = groups.map((g) => {
-        const [x, y] = toScreen(g.reduce((a, p) => a + p[1], 0) / g.length, g.reduce((a, p) => a + p[2], 0) / g.length);
-        return { a: Math.max(0.2, g[0][0] - 0.6), b: Math.min(dur - 0.1, g.at(-1)[0] + 1),
+        const [x, y] = toScreen(g.reduce((a, p) => a + p.x, 0) / g.length, g.reduce((a, p) => a + p.y, 0) / g.length);
+        return { a: Math.max(0.2, g[0].a - 0.6), b: Math.min(dur - 0.1, Math.max(...g.map((p) => p.b)) + 1),
             x: span(x - x * Z, L, L + W, 1920), y: span(y - y * Z, top, bottom, 1080) };
     });
     const host = url?.value ?? cfg.app?.baseUrl ?? '';
@@ -120,6 +125,9 @@ function appScene(scene, dur) {
     #${c}-lay { position: absolute; left: 0; top: ${bar}px; width: 1920px; height: 1080px; transform-origin: 0 0; }
     #${c}-v { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
     #${c}-cur { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 8; }
+    .note { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 999px; white-space: nowrap; z-index: 6; opacity: 0;
+      background: ${CH.strong.bg}; color: ${CH.strong.ink}; font: 600 34px/1 '${T.body}', sans-serif; box-shadow: 0 0 0 3px rgba(17,17,17,.25); }
+    .note b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: ${CH.strong.ink}; color: ${CH.strong.bg}; font-weight: 700; }
     .rip { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px #111; opacity: 0; z-index: 7; }
     ${badgeStyle(Math.max(16, (Tp - bar - 44) / 2))}
   </style>
@@ -131,6 +139,12 @@ function appScene(scene, dur) {
         <div id="${c}-lay">
           <video id="${c}-v" class="clip" data-start="0" data-duration="${dur}" src="assets/clips/${c}.mp4" muted playsinline></video>
           ${clicks.map((p, i) => `<div class="rip" id="${c}-r${i}" style="left:${p[1]}px;top:${p[2]}px"></div>`).join('\n          ')}
+          ${notes.length ? `<svg viewBox="0 0 1920 1080" aria-hidden="true" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;z-index:6">${notes.map((n) => {
+              const box = `x="${n.x - 8}" y="${n.y - 8}" width="${n.w + 16}" height="${n.h + 16}" rx="12" fill="none"`;
+              // A dark line under the accent one, so the outline reads on any app background.
+              return `<rect class="${c}-n${n.n}" ${box} stroke="#111" stroke-opacity=".3" stroke-width="10"/><rect class="${c}-n${n.n}" ${box} stroke="${CH.strong.bg}" stroke-width="5"/>`;
+          }).join('')}</svg>` : ''}
+          ${notes.map((n) => `<div class="note" id="${c}-n${n.n}t" style="left:${Math.max(8, Math.min(1500, n.x - 8))}px;top:${n.y - 8 - 74 >= 8 ? n.y - 8 - 74 : n.y + n.h + 22}px"><b>${n.n}</b>${esc(n.text)}</div>`).join('\n          ')}
           <svg id="${c}-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
       </div>
@@ -159,6 +173,9 @@ function appScene(scene, dur) {
       tl.to("#${c}-cur", { scale: ${0.82 / k}, duration: 0.08, ease: "power1.out" }, t);
       tl.to("#${c}-cur", { scale: ${1 / k}, duration: 0.14, ease: "power1.out" }, t + 0.1);
     });
+    ${notes.map((n) => `tl.fromTo(".${c}-n${n.n}", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.5, ease: "power2.inOut" }, ${n.t});
+    tl.fromTo("#${c}-n${n.n}t", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: ${T.dur}, ease: "${T.ease}" }, ${r2(n.t + 0.2)});
+    tl.to(".${c}-n${n.n}, #${c}-n${n.n}t", { opacity: 0, duration: 0.25, ease: "power1.in" }, ${r2(Math.min(dur - 0.3, n.t + n.hold) - 0.25)});`).join('\n    ')}
     const Z = ${Z}, CAM = ${JSON.stringify(cam.map((g) => [r2(g.a), r2(g.b), r2(g.x), r2(g.y)]))};
     CAM.forEach(([a, b, x, y]) => {
       tl.to("#${c}-cam", { scale: Z, x, y, transformOrigin: "0 0", duration: 0.6, ease: "power2.inOut" }, a);

@@ -97,7 +97,7 @@ export default {
 };
 ```
 
-The helpers `h` move a visible, calm cursor (drawn later by the composition, with click ripples):
+The helpers `h` move a visible, calm cursor (drawn later by the composition, with click ripples and callouts):
 
 | helper | does |
 |---|---|
@@ -109,7 +109,8 @@ The helpers `h` move a visible, calm cursor (drawn later by the composition, wit
 | `scroll(dy, x?, y?)` | smooth wheel scroll |
 | `open(route, settle=1500)` | navigate to `baseUrl + route` and wait for the network to settle |
 | `wait(ms)`, `down()`, `up()` | pause; mouse down/up for drags (move between them) |
-| `mark('url', text)` | shows a URL pill over the video from this moment |
+| `callout(locator, text, hold=2000)` | points at an element without touching it: an outline draws around it with a numbered tag, the camera eases in, and the beat waits `hold` ms |
+| `mark('url', text)` | the address shown in the browser bar, in a preset that draws one (`mono`) |
 
 Prefer role and label locators (`page.getByRole('button', { name: 'Save' })`); they survive restyling. A beat
 should end with the result visible and hold it for at least 800 ms.
