@@ -4,12 +4,13 @@
 //   project.json            cards, badges, theme, music, labels
 //   motion.mjs (optional)   custom drawn scenes
 // Each scene is, in this order: a recorded clip (app), a card (project.json cards) or a motion scene (motion.mjs).
-// Writes build/composition/ (index.html, compositions/, assets/), a self-contained HyperFrames project.
+// Writes build/composition/ (index.html, compositions/, assets/), a self-contained HyperFrames project, and beside it
+// build/timeline.json (where each scene starts), build/captions.srt and .vtt, and build/chapters.txt.
 // The look comes from a preset (project.json "style", styles/*.mjs); project.json "theme" overrides its tokens.
 // Usage: node toolkit/compose/build.mjs <project> [--no-video] [--style <name>] [--out <dir>]
 //   --no-video  keep the already converted clips      --style  try another preset      --out  write elsewhere
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as kit from './kit.mjs';
@@ -18,6 +19,7 @@ import { CARDS, cardTokens } from './styles/base.mjs';
 import { DATA_CARDS } from './styles/data.mjs';
 import { loadStyle } from './styles/index.mjs';
 import { soundtrack } from './music.mjs';
+import { chapters as chapterLines, srt, vtt } from './subtitles.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -166,12 +168,16 @@ function appScene(scene, dur) {
 `;
 }
 
+/** Cuts and converts the recording to the scene's MP4. Skipped when the same cut of the same recording is there. */
 function convert(scene, dur) {
     const meta = JSON.parse(readFileSync(join(clips, `${scene}.json`)));
     const start = Math.max(0, meta.start - LEAD);
+    const out = join(comp, 'assets', 'clips', `${id(scene)}.mp4`);
+    const made = JSON.stringify([start, dur, statSync(join(clips, `${scene}.webm`)).mtimeMs]);
+    if (existsSync(out) && existsSync(`${out}.made`) && readFileSync(`${out}.made`, 'utf8') === made) return;
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(start), '-i', join(clips, `${scene}.webm`), '-t', String(dur),
-        '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-an',
-        join(comp, 'assets', 'clips', `${id(scene)}.mp4`)]);
+        '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-an', out]);
+    writeFileSync(`${out}.made`, made);
 }
 
 const chapters = Object.keys(timings).filter((s) => cards[s]?.type === 'chapter');
@@ -233,6 +239,8 @@ const starts = {};
 const hosts = [];
 const audios = [];
 const caps = [];
+const spoken = []; // every caption, also where the screen hides it: the subtitle files
+const timeline = {};
 for (const [scene, tp] of Object.entries(timings)) {
     const c = id(scene);
     const dur = r2(LEAD + tp.duration + TAIL);
@@ -242,12 +250,21 @@ for (const [scene, tp] of Object.entries(timings)) {
     writeFileSync(join(comp, 'compositions', `${c}.html`), html);
     hosts.push(`<div id="${c}" data-composition-id="${c}" data-composition-src="compositions/${c}.html" data-start="${r2(t)}" data-duration="${dur}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>`);
     audios.push(`<audio id="a-${c}" class="clip" src="assets/audio/${scene}.mp3" data-start="${r2(t + LEAD)}" data-duration="${r2(tp.phrases.at(-1).end)}" data-track-index="3" data-volume="1"></audio>`);
-    if (captioned(scene)) for (const l of tp.captions) caps.push({ start: r2(t + LEAD + l.start), end: r2(t + LEAD + l.end), text: l.text });
+    for (const l of tp.captions) {
+        const cue = { start: r2(t + LEAD + l.start), end: r2(t + LEAD + l.end), text: l.text };
+        spoken.push(cue);
+        if (captioned(scene)) caps.push(cue);
+    }
+    timeline[scene] = { start: r2(t), duration: dur, kind: recorded ? 'app' : cards[scene] ? `card:${cards[scene].type}` : 'motion' };
     console.log(`${c.padEnd(28)} ${r2(t).toFixed(1).padStart(6)} s  +${dur.toFixed(1)} s  ${recorded ? 'clip' : cards[scene] ? `card:${cards[scene].type}` : 'motion'}`);
     starts[scene] = r2(t);
     t += dur;
 }
 const total = r2(t);
+writeFileSync(join(build, 'timeline.json'), JSON.stringify({ total, scenes: timeline }, null, 2));
+writeFileSync(join(build, 'captions.srt'), srt(spoken));
+writeFileSync(join(build, 'captions.vtt'), vtt(spoken));
+writeFileSync(join(build, 'chapters.txt'), chapterLines(cfg.title ?? 'Intro', chapters.map((s) => ({ start: starts[s], title: cards[s].title }))));
 const music = soundtrack({ project, comp, music: cfg.music, starts, total, loud: (s) => Boolean(cards[s]) });
 
 // Captions: one group per chunk, one visible at a time (the next starts where the previous ends).
