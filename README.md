@@ -146,7 +146,7 @@ Not built yet, in rough order:
 | `skills/` | one skill per phase, linked from `.claude/skills/` and `.agents/skills/` beside the installed ones |
 | `skills-lock.json` | the exact commit and hash of every installed agent skill |
 | `tests/`, `scripts/`, `.githooks/` | unit tests (`npm test`) and the checks that keep the repository in English |
-| `docs/` | principles, project format, voices, music, pitfalls |
+| `docs/` | principles, project format, styles, voices, music, pitfalls |
 | `toolkit/` | narration, capture, composition and render engines |
 | `templates/project/` | the starting files of a new video |
 | `examples/` | `hello`, a complete project, and `demo-app`, the app it records |

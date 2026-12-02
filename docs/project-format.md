@@ -48,8 +48,8 @@ captions keep the script's spelling.
 
 Every key but `title` and `lang` is optional. `style` names the preset that draws every card, the app frame,
 captions and badges: `slate` (default), `mono`, `daylight`, `aurora`, `ledger`, `vapor`, `noir`, `studio`, `field`,
-`dusk`; each file in `toolkit/compose/styles/` opens with its reference and signature, and `bin/spielbot styles
-<project>` shows the project in all of them. `theme` overrides the preset's tokens (`bg surf line ink mut mark hi
+`dusk`; `docs/styles.md` shows each one and when to pick it, and `bin/spielbot styles <project>` shows the
+project in all of them. `theme` overrides the preset's tokens (`bg surf line ink mut mark hi
 onHi`), for a brand color; keep the AA contrast of `ink` and `mut` on `bg` and `surf`. `APP_URL` in the environment
 overrides `app.baseUrl`.
 

@@ -31,7 +31,7 @@ A video with no app scenes skips phase 3 and the recording half of phase 5.
 - `projects/<slug>/`: one video per folder (git-ignored), created with `bin/spielbot new <slug>`; the user may
   point at another folder. `docs/project-format.md` defines every file in it.
 - `examples/hello/`: a complete 45-second project against `examples/demo-app/`, the reference for every format.
-- `docs/`: `principles.md`, `project-format.md`, `motion.md`, `voices.md`, `music.md`, `pitfalls.md`.
+- `docs/`: `principles.md`, `project-format.md`, `styles.md`, `motion.md`, `voices.md`, `music.md`, `pitfalls.md`.
 - `toolkit/`: the engine. Change it only for a framework bug or a capability every project needs; project-specific
   behavior goes in the project's files.
 
