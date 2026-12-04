@@ -5,6 +5,8 @@ description: Phase 6 of a spielbot video. Use to build the HyperFrames compositi
 
 # Compose
 
+With `"engine": "fframes"` in `project.json`, this phase is `spielbot-compose-fframes` instead.
+
 1. **Music** (when the brief asks for it): get tracks as in `docs/music.md` and map them in `project.json` →
    `music.tracks`, one per chapter by default.
 2. **Motion scenes:** write each in `motion.mjs` following `docs/motion.md` (the `K` kit, one idea per beat). Load

@@ -26,6 +26,15 @@
       "computedHash": "66ff5001feaeabfe500f66e52c5547f0ef09fd1475a6242cacd7a829c2b41e2a",
       "via": "."
     },
+    "fframes-video": {
+      "source": "dmtrKovalenko/fframes",
+      "ref": "v1.4.2",
+      "commit": "b33f46b0e7b656a9bf2a143e4a86ebf36f6a7306",
+      "sourceType": "github",
+      "skillPath": "skills/fframes-video/SKILL.md",
+      "computedHash": "b80cae3c6f889700eeb11dcefd32c7034de3238277ab4e7c652e3dabd20a4769",
+      "via": "."
+    },
     "gsap-core": {
       "source": "greensock/gsap-skills",
       "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",

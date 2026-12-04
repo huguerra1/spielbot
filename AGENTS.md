@@ -19,7 +19,7 @@ their yes before the next phase. A request that touches an existing video starts
 | 3 | `spielbot-explore` | `scenes.mjs`, `hooks/` (app scenes only) | every scene runs once, state restored |
 | 4 | `spielbot-voice` | `build/audio/`, `build/timings.json` | the user approves the voice sample |
 | 5 | `spielbot-capture` | `build/clips/`, `build/frames/` | zero LATE; every end-of-phrase frame matches its phrase |
-| 6 | `spielbot-compose` | `build/composition/` | check passes; the user approves the preview |
+| 6 | `spielbot-compose` (`spielbot-compose-fframes` for the fframes engine) | `build/composition/` (or `video/`) | check passes; the user approves the preview |
 | 7 | `spielbot-render` | the MP4, delivered | format and loudness verified, file delivered |
 | 8 | `spielbot-update` | a new version | as phases 4–7, for the changed scenes |
 

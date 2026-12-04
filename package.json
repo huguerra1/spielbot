@@ -43,6 +43,7 @@
     },
     "iart-ai/explainer-video-skills@diagram-animation",
     "iart-ai/kinetic-typography-skills@kinetic-typography",
-    "tt-a1i/archify#v3.3.4@archify"
+    "tt-a1i/archify#v3.3.4@archify",
+    "dmtrKovalenko/fframes#v1.4.2@fframes-video"
   ]
 }

@@ -118,6 +118,9 @@ drawn fframes video has nothing else to look at, so motion carries it:
 - something moves while the voice speaks: items travel the connectors, queues fill and drain, counters run;
 - the camera moves to what the phrase names, and pulls back to show where it sits;
 - each scene has a structure of its own, not the same entrance on every element;
-- every state change has a second channel besides color: an icon, a badge, a shape or a word.
+- every state change has a second channel besides color: an icon, a badge, a shape or a word;
+- the opening may be a 3D shot (`fframes::three_d`, the `fframes-video` skill's `references/3d.md`) that hands over
+  to the first diagram: the subject in its world (a truck passing a camera gantry before the data path) sets the
+  stakes before the boxes arrive.
 
 Review with `strip` (one image per scene) and `inspect --pops` before the user watches anything.
