@@ -53,6 +53,8 @@ case "$cmd" in
     preview)  need_project "${1:-}"; cd "$1/build/composition" && exec $HF preview --background ;;
     render)   need_project "${1:-}"
               if [ "$(engine "$1")" = fframes ]; then p=$1; shift; name=video; [ $# -gt 0 ] && [ "${1#-}" = "$1" ] && { name=$1; shift; }
+                  # `preview` is the half-size draft the user approves before the 1080p render.
+                  [ "$name" = preview ] && set -- "$@" --draft
                   mkdir -p "$p/build/out"; fframes_run "$p" render -o "$(cd "$p" && pwd)/build/out/$name.mp4" "$@"; fi
               SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
     video)    need_project "${1:-}"; exec uv run --quiet "$ROOT/toolkit/fframes/video.py" new "$1" ;;
@@ -90,7 +92,7 @@ spielbot <command> <project-dir> [args]
   layout <project> [diagram…]       fframes engine: video/diagrams/<name>.json laid out by archify, as
                                     video/src/layout/<name>.rs (boxes, frames and routed connectors)
   ff <project> <command…>           fframes engine: the video's CLI (frame, strip, inspect, timeline, audio, render)
-  render <project> [name] [--scene <id>] [flags…]
+  render <project> [name] [--scene <id>] [flags…]   (fframes: name `preview` = half-size draft)
                                     build/out/<name>.mp4 at -16 LUFS, with .srt, .vtt and chapters beside it;
                                     --scene renders one scene; other flags go to hyperframes render
   progress <project>                frames encoded so far by a running render

@@ -23,10 +23,13 @@ Every scene is Rust in `<project>/video/`, drawn with the kit from `docs/fframes
    -n 8 -o <png>` and read the sheet. Done when the sheet shows each phrase's subject in place by its next step.
 6. **Voice.** When phase 4 has narrated, `bin/spielbot timing <project>` again so every step starts with its phrase,
    then strip each scene once more.
-7. **Check.** `bin/spielbot ff <project> inspect --pops` reports no problems, and `bin/spielbot ff <project> frame`
-   at the busiest moment of each scene shows every text inside its box. `bin/spielbot ff <project> audio analyze`
+7. **Check.** `bin/spielbot ff <project> inspect --pops` reports no problems and no `spielbot-kit` warning, and
+   `bin/spielbot ff <project> frame <time> --crop ...` on each kind of card at the busiest moment of each scene
+   shows the Layout rules of `docs/fframes.md` kept: text inside its box, the same padding on all four sides, links'
+   badges centered in their gaps. `bin/spielbot ff <project> audio analyze`
    puts the mix near -16 LUFS with a true peak below -1 dBTP.
-8. **Preview.** Render the scene the user cares about most (`bin/spielbot render <project> preview <scene>`) and give
-   them the path; for the whole video, the contact sheet of `strip -n 24`.
+8. **Preview.** `bin/spielbot render <project> preview` renders the whole video at half size in under a minute
+   (`preview <scene>` renders one scene). Give the user the path and say it is the preview, not the final file:
+   the 1080p render waits for their yes.
 
 **Gate:** check passes and the user approves the preview. Next: `spielbot-render`.
