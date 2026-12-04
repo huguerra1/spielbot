@@ -5,7 +5,7 @@
 //! there and never hard-codes them, so a new narration only needs `spielbot timing` and a render.
 
 use fframes::{
-    AudioMap, AudioTimestamp, AudioTrack, Color, Duration, FFramesContext, Frame, Overlap, Scene,
+    AudioMap, AudioTimestamp, AudioTrack, Ducking, Color, Duration, FFramesContext, Frame, Overlap, Scene,
     Scenes, Svgr, Video, svgr,
 };
 
@@ -29,12 +29,22 @@ pub struct Timing {
     /// Whether `media/voice-<id>.mp3` exists (false in a draft made from the floors).
     pub voice: bool,
     pub beats: Beats,
+    /// When each word of each phrase starts (scene time), from the voice; empty lists in a draft from the floors.
+    pub words: &'static [&'static [f32]],
 }
 
 impl Timing {
     /// Start of step `i`.
     pub const fn at(&self, i: usize) -> f32 {
         self.beats[i].0
+    }
+    /// Start of word `j` of phrase `i`: sync a hit to the word that names it. Before the voice exists, the phrase's
+    /// start plus 0.35 s a word.
+    pub fn word(&self, i: usize, j: usize) -> f32 {
+        match self.words.get(i).and_then(|w| w.get(j)) {
+            Some(&w) => w,
+            None => self.beats[i].0 + 0.35 * j as f32,
+        }
     }
 }
 
@@ -43,6 +53,16 @@ impl Timing {
 pub struct Narration {
     pub fade: f32,
     pub scenes: &'static [Timing],
+    pub music: Option<Music>,
+}
+
+/// Background music under the whole video (`project.json` → `music`), copied to `media/music.mp3`.
+#[derive(Debug)]
+pub struct Music {
+    /// Level while no voice plays (the opening, the ending), as a fraction of the voice's loudness.
+    pub intro: f32,
+    /// Level under the voice, as a fraction of the voice's loudness.
+    pub bed: f32,
 }
 
 impl Narration {
@@ -126,6 +146,8 @@ impl Scene for Part {
 pub struct Film {
     parts: Vec<Part>,
     voices: Vec<(String, f32)>,
+    music: Option<&'static Music>,
+    total: f32,
 }
 
 impl Film {
@@ -155,7 +177,8 @@ impl Film {
                 p.timing.dur
             };
         }
-        Self { parts, voices }
+        let total = start + narration.fade;
+        Self { parts, voices, music: narration.music.as_ref(), total }
     }
 }
 
@@ -170,14 +193,28 @@ impl Video for Film {
     }
 
     fn audio(&self) -> AudioMap<'_> {
-        self.voices
-            .iter()
-            .map(|(file, at)| {
-                AudioTrack::new(file.as_str(), AudioTimestamp::Second(*at)..AudioTimestamp::Eof)
-                    .normalize_lufs(-16.)
-                    .voice()
-            })
-            .collect()
+        let voices = self.voices.iter().map(|(file, at)| {
+            AudioTrack::new(file.as_str(), AudioTimestamp::Second(*at)..AudioTimestamp::Eof)
+                .normalize_lufs(-16.)
+                .voice()
+        });
+        // The music sits at `intro` while nobody speaks and ducks to `bed` under the voice. Phrases closer than
+        // 4 s count as one stretch of speech, so the bed stays down through a scene instead of pumping.
+        let music = self.music.map(|m| {
+            AudioTrack::new("music.mp3", AudioTimestamp::Second(0.)..AudioTimestamp::Second(self.total))
+                .normalize_lufs(-16.)
+                .gain_db(20. * m.intro.log10())
+                .fade_in(1.)
+                .fade_out(3.)
+                .duck(Ducking {
+                    depth_db: 20. * (m.bed / m.intro).log10(),
+                    attack: 0.8,
+                    hold: 0.5,
+                    release: 1.5,
+                    merge_gap: 4.,
+                })
+        });
+        voices.chain(music).collect()
     }
 
     fn define_scenes(&self) -> Scenes<'_> {

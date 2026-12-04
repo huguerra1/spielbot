@@ -11,6 +11,14 @@ project). The first track always starts at 0. The toolkit then:
 
 A good default is one track per chapter, with the change on the chapter card.
 
+## fframes engine
+
+The fframes engine plays one track (the first of `music.tracks`) under the whole video. `bin/spielbot timing`
+copies it to `video/media/music.mp3`, looped or cut to the video's length. Its levels are fractions of the voice's
+loudness: `intro` (default 0.4) while nobody speaks, at the opening and the ending, and `bed` (default 0.1) under the
+voice. It ducks 0.8 s before a phrase and stays down through pauses shorter than 4 s, so it does not pump between
+phrases. Check the levels with `bin/spielbot ff <project> audio at <time>`.
+
 ## Free catalog (HeyGen, via HyperFrames)
 
 Needs the heygen CLI and a free HyperFrames sign-in (`bin/spielbot doctor` reports both; the user runs

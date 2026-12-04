@@ -7,7 +7,8 @@ use spielbot_kit::*;
 
 use crate::timing::{at, scene};
 
-fframes::include_media_dir!(pub struct Media, "media");
+// `stereo`: the music keeps both channels (the voices are mono files either way).
+fframes::include_media_dir!(pub struct Media, "media", stereo);
 
 /// The video: every scene id of script.md with the function that draws it.
 pub fn film() -> Film {

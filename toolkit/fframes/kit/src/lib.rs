@@ -9,5 +9,5 @@ pub mod film;
 mod icons;
 
 pub use draw::*;
-pub use film::{Beats, Draw, Film, Narration, Timing};
+pub use film::{Beats, Draw, Film, Music, Narration, Timing};
 pub use fframes::{Svgr, svgr};

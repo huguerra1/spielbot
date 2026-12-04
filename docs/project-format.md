@@ -43,7 +43,7 @@ captions keep the script's spelling.
   "badges": { "<scene-id>": [{ "icon": "new|before|progress|<Lucide name>", "text": "New" }] },
   "labels": { "chapter": "Chapter {n} of {total}" },
   "captions": true,
-  "music": { "tracks": { "<scene-id where the track starts>": "<path relative to the project>" }, "bed": 0.09, "highlight": 0.2 }
+  "music": { "tracks": { "<scene-id where the track starts>": "<path relative to the project>" }, "bed": 0.09, "highlight": 0.2, "intro": 0.4 }
 }
 ```
 
