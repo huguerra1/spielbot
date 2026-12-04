@@ -11,6 +11,7 @@ Phases 0 to 4 do not change: brief, script, voice. Phases 6 and 7 (compose, rend
 
 ```sh
 bin/spielbot video <project>          # once: video/ from templates/fframes, fonts, a first timing.rs
+bin/spielbot layout <project>         # video/diagrams/*.json laid out by archify, as video/src/layout/*.rs
 bin/spielbot timing <project>         # video/src/timing.rs from the voice (or the floors), voices to video/media/
 bin/spielbot ff <project> timeline    # scenes and their frame ranges
 bin/spielbot ff <project> strip Contas -n 8      # contact sheet of one scene: review the motion
@@ -43,6 +44,49 @@ captions written for the screen keeps its own text and takes only the times.
 `project.json` → `fframes`: `lead` (seconds of picture before the first phrase, default 0.6), `leads` (per scene),
 `fade` (cross-fade between scenes, default 0.5).
 
+## Diagrams: archify places, the scene animates
+
+Boxes and connectors are never placed by hand. Describe a diagram in
+[archify](https://github.com/tt-a1i/archify)'s architecture format in `video/diagrams/<name>.json` (`<name>` is a
+Rust module name) and run `bin/spielbot layout <project>`: archify places the boxes, routes every connector around
+them, and refuses overlaps, connectors that are too short and labels that do not fit, with the fix it suggests. The
+result is `video/src/layout/<name>.rs`, one `DIAGRAM` constant. Add `mod layout;` to `lib.rs` once.
+
+```json
+{
+  "schema_version": 1, "diagram_type": "architecture", "meta": { "title": "Broker" },
+  "layout": { "mode": "grid", "cols": 4, "cellW": 360, "cellH": 86, "gapX": 70, "gapY": 46 },
+  "components": [
+    { "id": "eq", "type": "external", "label": "Device", "sublabel": "one-hour credential", "row": 2, "col": 0, "size": [300, 110] },
+    { "id": "sns", "type": "messagebus", "label": "passages", "sublabel": "SNS topic", "row": 2, "col": 1, "size": [340, 110] }
+  ],
+  "boundaries": [{ "kind": "region", "label": "Engine account", "wraps": ["sns"] }],
+  "connections": [{ "from": "eq", "to": "sns", "label": "publish" }]
+}
+```
+
+- `"mode": "grid"` with `row`/`col` keeps the reading order left to right; `"mode": "auto"` lets archify choose
+  (top to bottom). Give `size` in video pixels: about 300x104 for a node with a subtitle, at least 86 high.
+- `type` picks the icon (`backend` server, `database`, `messagebus` inbox, `frontend` monitor, `security` shield,
+  `cloud`, `external` globe); a scene may pass another icon to `Nd::new`.
+- Pin `fromSide`/`toSide` on a connection only when archify's route enters a box from an awkward side.
+- archify's own references (`.agents/skills/archify/references/`) document every field, other diagram types and the
+  repository mode, which traces a diagram from source code.
+
+In the scene, everything comes from the constant:
+
+```rust
+use crate::layout::broker::DIAGRAM as D;
+
+let (cx, cy, z) = D.fit();                         // the whole diagram on the stage
+let (fx, fy, fz) = D.focus(&["sns", "q0"], 1.0);   // close on what the phrase names
+let view = cam(t, &[(0.0, 0.0, cx, cy, z), (at(ID, 2), 1.2, fx, fy, fz)]);
+let sns = D.node("sns").nd().lit(at(ID, 1)).show(t, at(ID, 0));
+let line = D.link("eq", "sns").conn();             // .draw(..), .stream(..), .item_to(..)
+let account = D.group("Engine account").frame(t, at(ID, 0), LINE, true);
+svgr!(<g transform={view}>{account}{line.draw(t, at(ID, 0), 0.5)}{sns}</g>)
+```
+
 ## The kit
 
 `toolkit/fframes/kit` is the `spielbot-kit` crate every video depends on. A scene is a function `fn(&mut K) ->
@@ -60,6 +104,7 @@ enters.
 | `K::pill`, `K::queue`, `badge`, `frame_rect`, `strike`, `chapter` | tags, queues that fill, badges, account frames, strikes, chapter cards |
 | `icon` | any [Lucide](https://lucide.dev/icons) icon by name (`toolkit/fframes/icons.py` regenerates the table) |
 | `Film`, `Narration`, `Timing` | the video: scenes in order, voices placed at each scene's lead, cross-fades |
+| `diagram::Diagram` | a diagram laid out by archify: `node`, `link`, `group`, `fit`, `focus` |
 
 Colors are the `slate` preset; `project.json` → `theme` overrides `bg surf line ink mut sub hi` at build time. The
 thousands separator follows `lang`. For anything else (3D, shaders, Lottie, audio mixing) use fframes directly: its

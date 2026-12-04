@@ -56,6 +56,7 @@ case "$cmd" in
                   mkdir -p "$p/build/out"; fframes_run "$p" render -o "$(cd "$p" && pwd)/build/out/$name.mp4" "$@"; fi
               SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
     video)    need_project "${1:-}"; exec uv run --quiet "$ROOT/toolkit/fframes/video.py" new "$1" ;;
+    layout)   need_project "${1:-}"; exec node "$ROOT/toolkit/fframes/layout.mjs" "$@" ;;
     timing)   need_project "${1:-}"; exec uv run --quiet "$ROOT/toolkit/fframes/video.py" timing "$1" ;;
     ff)       need_project "${1:-}"; p=$1; shift; fframes_run "$p" "$@" ;;
     hf)       exec $HF "$@" ;;
@@ -86,6 +87,8 @@ spielbot <command> <project-dir> [args]
   video <project>                   fframes engine: create video/, the Rust crate of the video (templates/fframes)
   timing <project>                  fframes engine: video/src/timing.rs and the voices, from build/timings.json
                                     (or from the floors in video/beats.json before there is a voice)
+  layout <project> [diagram…]       fframes engine: video/diagrams/<name>.json laid out by archify, as
+                                    video/src/layout/<name>.rs (boxes, frames and routed connectors)
   ff <project> <command…>           fframes engine: the video's CLI (frame, strip, inspect, timeline, audio, render)
   render <project> [name] [--scene <id>] [flags…]
                                     build/out/<name>.mp4 at -16 LUFS, with .srt, .vtt and chapters beside it;

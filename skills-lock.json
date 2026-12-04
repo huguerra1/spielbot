@@ -9,6 +9,15 @@
       "computedHash": "429233e8c4a429b072130b231afb072eace2f5f5e9d6d7c7566ed8c2bd4aec83",
       "via": "."
     },
+    "archify": {
+      "source": "tt-a1i/archify",
+      "ref": "v3.3.4",
+      "commit": "0bca221f87be336615c56f1e93dcb16a038e5ec7",
+      "sourceType": "github",
+      "skillPath": "archify/SKILL.md",
+      "computedHash": "5d6a94230174984c336272946a9121c72c834d686461f9cbbd03898ca23672ba",
+      "via": "."
+    },
     "diagram-animation": {
       "source": "iart-ai/explainer-video-skills",
       "commit": "3c13a1bc360c08503f24f9c9a99fda6d3d35de56",
