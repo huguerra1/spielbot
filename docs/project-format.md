@@ -9,6 +9,7 @@ A project is a folder (`bin/spielbot new <slug>` copies `templates/project/`). `
 | `project.json` | script | language, voice, app settings, style, cards, badges, music |
 | `scenes.mjs` | explore | app scenes: the beats that drive the browser, optional `login` and `prepare` |
 | `motion.mjs` | script/compose | optional custom drawn scenes |
+| `video/` | compose | with `"engine": "fframes"`: the Rust crate that draws every scene (`docs/fframes.md`) |
 | `hooks/setup.sh`, `hooks/teardown.sh` | explore | make the app state reversible around every capture |
 | `.env` | the user | app credentials (git-ignored; `.env.example` lists the names) |
 | `assets/` | any | images, logos, music files; copied into the composition as `assets/…` |
@@ -46,7 +47,9 @@ captions keep the script's spelling.
 }
 ```
 
-Every key but `title` and `lang` is optional. `style` names the preset that draws every card, the app frame,
+Every key but `title` and `lang` is optional. `engine` is `hyperframes` (default) or `fframes`; with `fframes` the
+scenes are drawn in `video/` and `fframes: { lead, leads, fade }` sets the timing (`docs/fframes.md`); cards, badges
+and `motion.mjs` belong to the HyperFrames engine. `style` names the preset that draws every card, the app frame,
 captions and badges: `slate` (default), `mono`, `daylight`, `aurora`, `ledger`, `vapor`, `noir`, `studio`, `field`,
 `dusk`; `docs/styles.md` shows each one and when to pick it, and `bin/spielbot styles <project>` shows the
 project in all of them. `theme` overrides the preset's tokens (`bg surf line ink mut mark hi

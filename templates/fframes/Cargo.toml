@@ -1,0 +1,29 @@
+[package]
+name = "{{crate}}"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# The video of this spielbot project, made with fframes. `bin/spielbot ff <project> <command>` builds and runs it.
+
+[workspace]
+
+[dependencies]
+fframes = { version = "=1.4.2", features = ["compile-time-svgtree", "cli", "3d"] }
+spielbot-kit = { path = "{{kit}}" }
+
+[target.'cfg(not(any(target_os = "macos", target_arch = "wasm32")))'.dependencies]
+fframes_skia_renderer = { version = "=1.4.2", features = ["vulkan", "cli"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+fframes_skia_renderer = { version = "=1.4.2", features = ["metal", "cli"] }
+
+[target.'cfg(not(any(target_arch = "wasm32", windows)))'.dependencies]
+fframes = { version = "=1.4.2", features = ["h264", "libav-agree-gpl", "build-portable"] }
+
+[target.'cfg(all(any(target_os = "macos", target_os = "linux"), not(target_feature = "crt-static")))'.dependencies]
+fframes-dylib = { version = "=1.4.2", optional = true }
+
+[features]
+default = ["dynamic-linking"]
+dynamic-linking = ["dep:fframes-dylib"]

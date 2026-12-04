@@ -23,7 +23,9 @@ their yes before the next phase. A request that touches an existing video starts
 | 7 | `spielbot-render` | the MP4, delivered | format and loudness verified, file delivered |
 | 8 | `spielbot-update` | a new version | as phases 4–7, for the changed scenes |
 
-A video with no app scenes skips phase 3 and the recording half of phase 5.
+A video with no app scenes skips phase 3 and the recording half of phase 5. A drawn video (architecture, flows,
+explainers) may use `"engine": "fframes"`: phases 6 and 7 then build the project's `video/` crate, as
+`docs/fframes.md` describes.
 
 ## Where things live
 
@@ -31,7 +33,8 @@ A video with no app scenes skips phase 3 and the recording half of phase 5.
 - `projects/<slug>/`: one video per folder (git-ignored), created with `bin/spielbot new <slug>`; the user may
   point at another folder. `docs/project-format.md` defines every file in it.
 - `examples/hello/`: a complete 45-second project against `examples/demo-app/`, the reference for every format.
-- `docs/`: `principles.md`, `project-format.md`, `styles.md`, `motion.md`, `voices.md`, `music.md`, `pitfalls.md`.
+- `docs/`: `principles.md`, `project-format.md`, `styles.md`, `motion.md`, `voices.md`, `music.md`, `pitfalls.md`,
+  `fframes.md`.
 - `toolkit/`: the engine. Change it only for a framework bug or a capability every project needs; project-specific
   behavior goes in the project's files.
 

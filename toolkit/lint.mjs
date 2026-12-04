@@ -38,11 +38,17 @@ export function check({ scenes, cfg, app = {}, motion = {}, exists }) {
     if (cfg.style && !STYLES.includes(cfg.style)) errors.push(`project.json: unknown style "${cfg.style}" (${STYLES.join(', ')})`);
     if (cfg.captionsStyle && !['phrase', 'word'].includes(cfg.captionsStyle)) errors.push(`project.json: unknown captionsStyle "${cfg.captionsStyle}" (phrase, word)`);
     for (const id of ids) if (scenes.filter((s) => s.id === id).length > 1) errors.push(`${id}: more than one scene with this id`);
+    const engine = cfg.engine ?? 'hyperframes';
+    if (!['hyperframes', 'fframes'].includes(engine)) errors.push(`project.json: unknown engine "${engine}" (hyperframes, fframes)`);
+    if (engine === 'fframes' && !exists('video/Cargo.toml')) warnings.push('no video/ yet: bin/spielbot video <project> (docs/fframes.md)');
     for (const s of scenes) {
         const n = s.phrases?.length ?? 0;
         if (!n) errors.push(`${s.id}: no narration block`);
         for (const p of s.phrases ?? []) if (p.split(' ').length > 25) warnings.push(`${s.id}: a phrase of more than 25 words ("${p.slice(0, 40)}…")`);
-        if (s.kind === 'app') {
+        if (engine === 'fframes') {
+            // Every scene is drawn in video/src; app recordings are not placed by this engine yet.
+            if (s.kind === 'app') warnings.push(`${s.id}: the fframes engine does not place app recordings yet (docs/fframes.md)`);
+        } else if (s.kind === 'app') {
             const beats = app[s.id]?.beats;
             if (!beats) warnings.push(`${s.id}: no beats in scenes.mjs yet (spielbot-explore)`);
             else if (n && beats.length !== n) errors.push(`${s.id}: ${beats.length} beat(s) in scenes.mjs for ${n} phrase(s)`);

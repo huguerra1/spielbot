@@ -49,6 +49,16 @@ if $HF auth status 2>/dev/null | grep -q '^Account:'; then ok "hyperframes sign-
 else warn "hyperframes sign-in" "only for background music; the user runs: ! bin/spielbot hf auth login"; fi
 [ -n "${ELEVENLABS_API_KEY:-}" ] && ok "ELEVENLABS_API_KEY set (paid voice)" || warn "ELEVENLABS_API_KEY" "only for the paid voice; the user runs: ! export ELEVENLABS_API_KEY=..."
 
+# The fframes engine (project.json "engine": "fframes") builds the video as a Rust crate, FFmpeg included.
+PATH="$HOME/.cargo/bin:$PATH"
+if command -v cargo >/dev/null; then ok "cargo $(cargo --version | cut -d' ' -f2) (fframes engine)"
+else warn "cargo" "only for the fframes engine: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"; fi
+if [ "$(uname)" = Linux ]; then
+    need=(); command -v nasm >/dev/null || need+=(nasm); command -v clang >/dev/null || need+=(clang libclang-dev)
+    pkg-config --exists x264 2>/dev/null || need+=(libx264-dev)
+    [ ${#need[@]} -eq 0 ] && ok "build tools for FFmpeg (fframes engine)" || warn "${need[*]}" "only for the fframes engine: sudo apt install ${need[*]} pkg-config"
+fi
+
 echo
 [ $missing -eq 0 ] && echo "ready" || echo "$missing required item(s) missing"
 exit $missing

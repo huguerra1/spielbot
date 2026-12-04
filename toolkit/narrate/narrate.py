@@ -235,6 +235,9 @@ async def main() -> None:
     f_timings, f_beats = build / "timings.json", build / "beats.json"
     timings = json.loads(f_timings.read_text()) if f_timings.exists() else {}
     beats = json.loads(f_beats.read_text()) if f_beats.exists() else {}
+    # An fframes video keeps its floors in video/beats.json; a probe of app scenes wins for the scenes it measured.
+    f_floors = project / "video" / "beats.json"
+    beats = {**(json.loads(f_floors.read_text()) if f_floors.exists() else {}), **beats}
     all_scenes = scenes(project)
     unknown = [s for s in a.scene if s not in all_scenes]
     if unknown:

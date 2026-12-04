@@ -11,3 +11,6 @@ __pycache__/
 !/.agents/skills/spielbot-*
 /.claude/skills/*
 !/.claude/skills/spielbot-*
+# cargo output when the kit is built on its own (videos share ~/.cache/spielbot/cargo-target)
+/toolkit/fframes/kit/target/
+/toolkit/fframes/kit/Cargo.lock

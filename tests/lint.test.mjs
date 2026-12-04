@@ -100,3 +100,18 @@ test('captionsStyle is phrase or word', () => {
 test('the hello example is consistent', async () => {
     assert.deepEqual((await lint(new URL('../examples/hello', import.meta.url).pathname)).errors, []);
 });
+
+test('the fframes engine draws every scene in video/, so a scene needs no kind, card or motion function', () => {
+    const scenes = parseScript('### 01-a\n\n```narration\nOne.\n```\n\n### 02-b\n\n- **Kind:** card (title)\n\n```narration\nTwo.\n```\n');
+    const r = check({ scenes, cfg: { engine: 'fframes' }, exists: (f) => f === 'video/Cargo.toml' });
+    assert.deepEqual(r, { errors: [], warnings: [] });
+});
+
+test('the fframes engine warns about app scenes and a missing video/, and an unknown engine is an error', () => {
+    const scenes = parseScript('### 01-a\n\n- **Kind:** app\n\n```narration\nOne.\n```\n');
+    const r = check({ scenes, cfg: { engine: 'fframes' }, exists: () => false });
+    assert.equal(r.errors.length, 0);
+    assert.match(r.warnings.join('\n'), /no video\//);
+    assert.match(r.warnings.join('\n'), /01-a: the fframes engine does not place app recordings/);
+    assert.match(check({ scenes, cfg: { engine: 'remotion' }, exists: () => false }).errors.join('\n'), /unknown engine "remotion"/);
+});

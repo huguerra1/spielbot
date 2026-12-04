@@ -6,6 +6,23 @@ ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 HF="$ROOT/node_modules/.bin/hyperframes"; [ -n "${HYPERFRAMES_VERSION:-}" ] && HF="npx --yes hyperframes@$HYPERFRAMES_VERSION"
 cmd=${1:-help}; shift || true
 
+engine() { node -e "console.log(JSON.parse(require('fs').readFileSync('$1/project.json','utf8')).engine ?? 'hyperframes')"; }
+
+# Build and run the project's fframes video (video/) with the fframes CLI: render, frame, strip, inspect, audio, …
+# Every video shares one cargo target folder, so fframes and FFmpeg compile once per machine.
+fframes_run() {
+    local p; p=$(cd "$1" && pwd); shift
+    [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH"
+    [ -f "$p/video/Cargo.toml" ] || { echo "no video/ in $p: run 'spielbot video $p' first" >&2; exit 2; }
+    eval "$(uv run --quiet "$ROOT/toolkit/fframes/video.py" env "$p")"
+    export CARGO_TARGET_DIR=${SPIELBOT_CARGO_TARGET:-${XDG_CACHE_HOME:-$HOME/.cache}/spielbot/cargo-target}
+    # FFmpeg's prebuilt archive links against libx264 163; elsewhere build FFmpeg from source (once, about 4 minutes).
+    if [ "$(uname)" = Linux ] && [ -z "${FFMPEG_FORCE_BUILD:-}" ] && ! ldconfig -p 2>/dev/null | grep -q 'libx264\.so\.163'; then
+        export FFMPEG_FORCE_BUILD=1
+    fi
+    cd "$p/video" && exec cargo run --quiet --release -- "$@"
+}
+
 need_project() {
     [ -n "${1:-}" ] && [ -f "$1/project.json" ] || { echo "usage: spielbot $cmd <project-dir> ...  (no project.json in '${1:-}')" >&2; exit 2; }
 }
@@ -34,7 +51,13 @@ case "$cmd" in
     check)    need_project "${1:-}"; cd "$1/build/composition" && exec $HF check --json 2>../check.log ;;
     snapshot) need_project "${1:-}"; p=$1; shift; cd "$p/build/composition" && exec $HF snapshot "$@" ;;
     preview)  need_project "${1:-}"; cd "$1/build/composition" && exec $HF preview --background ;;
-    render)   need_project "${1:-}"; SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
+    render)   need_project "${1:-}"
+              if [ "$(engine "$1")" = fframes ]; then p=$1; shift; name=video; [ $# -gt 0 ] && [ "${1#-}" = "$1" ] && { name=$1; shift; }
+                  mkdir -p "$p/build/out"; fframes_run "$p" render -o "$(cd "$p" && pwd)/build/out/$name.mp4" "$@"; fi
+              SPIELBOT_HF="$HF" exec node "$ROOT/toolkit/render/render.mjs" "$@" ;;
+    video)    need_project "${1:-}"; exec uv run --quiet "$ROOT/toolkit/fframes/video.py" new "$1" ;;
+    timing)   need_project "${1:-}"; exec uv run --quiet "$ROOT/toolkit/fframes/video.py" timing "$1" ;;
+    ff)       need_project "${1:-}"; p=$1; shift; fframes_run "$p" "$@" ;;
     hf)       exec $HF "$@" ;;
     skills)   # spielbot skills sync|update: the agent skills declared in package.json "skills"
               cd "$ROOT"; sync=(npx --no-install skills experimental_sync -y --frozen-lockfile -a claude-code)
@@ -60,6 +83,10 @@ spielbot <command> <project-dir> [args]
   styles <project> [style…]         the project in every preset, a contact sheet each (build/styles/)
   check | preview <project>         hyperframes check --json | preview in the background
   snapshot <project> [--at t …]     hyperframes snapshot
+  video <project>                   fframes engine: create video/, the Rust crate of the video (templates/fframes)
+  timing <project>                  fframes engine: video/src/timing.rs and the voices, from build/timings.json
+                                    (or from the floors in video/beats.json before there is a voice)
+  ff <project> <command…>           fframes engine: the video's CLI (frame, strip, inspect, timeline, audio, render)
   render <project> [name] [--scene <id>] [flags…]
                                     build/out/<name>.mp4 at -16 LUFS, with .srt, .vtt and chapters beside it;
                                     --scene renders one scene; other flags go to hyperframes render

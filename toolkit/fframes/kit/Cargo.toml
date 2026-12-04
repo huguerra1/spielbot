@@ -1,0 +1,10 @@
+[package]
+name = "spielbot-kit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "spielbot's motion kit for fframes videos: tokens, text, nodes, connectors, camera and the narrated film."
+
+[dependencies]
+fframes = { version = "=1.4.2", default-features = false, features = ["svgr"] }
