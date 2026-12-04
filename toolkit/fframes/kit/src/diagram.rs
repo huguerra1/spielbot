@@ -130,6 +130,11 @@ impl Link {
     pub fn conn(&self) -> Conn {
         Conn::new(self.points)
     }
+    /// The middle of the route, by length: where anything that sits between the two boxes goes (a gate, a label),
+    /// so it stays centered in the gap on both axes.
+    pub fn mid(&self) -> crate::P {
+        self.conn().point(0.5)
+    }
 }
 
 impl Group {

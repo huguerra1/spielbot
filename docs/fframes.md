@@ -98,7 +98,9 @@ enters.
 | `prog`, `window`, `enter`, `Ease` | progress of an animation, on/off windows, the `K.in` entrance |
 | `cam` | a 2D camera over the diagram: keys of center and zoom, eased between them |
 | `K::header`, `K::words`, `K::caption`, `Tx` | scene header, words rising from a mask, the step caption, plain text |
-| `Nd`, `Rect` | a node: icon, title, subtitle; lit, dimmed and leaving by time |
+| `Nd`, `Rect` | a node: icon, title, subtitle, fitted inside its box; lit, dimmed and leaving by time |
+| `PAD`, `GAP`, `Rect::inset`, `below`, `centered`, `Link::mid` | spacing tokens and the helpers that lay content out from them |
+| `K::fit` | the size and text that fit a width: shrinks to 80%, then cuts with an ellipsis, and warns |
 | `Conn` | a connector with rounded corners: draws itself, carries items (`flow`, `stream`, `item_to`) |
 | `Kind` | what travels: message, photo, alert, heartbeat, rejected; told apart by shape, not color |
 | `K::pill`, `K::queue`, `badge`, `frame_rect`, `strike`, `chapter` | tags, queues that fill, badges, account frames, strikes, chapter cards |
@@ -109,6 +111,24 @@ enters.
 Colors are the `slate` preset; `project.json` → `theme` overrides `bg surf line ink mut sub hi` at build time. The
 thousands separator follows `lang`. For anything else (3D, shaders, Lottie, audio mixing) use fframes directly: its
 repository's `AGENTS.md` documents the API, and `fframes::three_d` is enabled in the template.
+
+## Layout
+
+Every card, panel and terminal follows the same box model, and a frame with a broken box is not done:
+
+- **Text stays inside its box.** `Nd` and `K::fit` measure text with the real font. When a text needs shrinking or
+  cutting they warn once (`warning: spielbot-kit: "…" is N px wide, its box has M px`), and that warning is a bug:
+  widen the box (in the diagram JSON, `size`) or shorten the text, until `strip` and `inspect` print none.
+- **One padding on every side.** Content sits `PAD` from the border on the left, right, top and bottom alike. Derive
+  positions from the box: `panel.inset(PAD)`, `.below(header)`, and size the box from its content (or the content
+  from the box) so the last row ends exactly `PAD` above the bottom. Two items pinned to opposite sides of a box
+  keep the same distance to their sides.
+- **Between two boxes means centered in the gap.** A gate, badge or label that belongs to a link sits at
+  `link.mid()`, centered on both axes; every gap of a row is the same width, so a row of gates is evenly spaced.
+- **Icon beside text keeps `GAP`.** A list of checks uses the plain icon (`check`, not a circled badge) at
+  `GAP` from its text.
+- **Check with a zoom.** `frame <time> --crop x,y,w,h` on each kind of box at its busiest moment shows the padding
+  sharply; compare the four sides instead of trusting the thumbnail.
 
 ## Motion
 

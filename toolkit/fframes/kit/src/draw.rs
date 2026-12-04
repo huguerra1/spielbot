@@ -4,7 +4,7 @@
 //! Everything is a function of the scene time `t`: each element computes its own state and returns `Svgr::empty()`
 //! before it enters. Color is never the only signal: every tone comes with an icon, a shape or text.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::sync::{LazyLock, Mutex};
 
@@ -37,6 +37,13 @@ pub const OK: &str = "#3FB950";
 pub const BAD: &str = "#F2545B";
 pub const FONT: &str = "Hanken Grotesk";
 pub const MONO: &str = "JetBrains Mono";
+
+/// Spacing tokens. A card, panel or terminal keeps `PAD` between its border and its content on every side; an
+/// icon keeps `GAP` from the text beside it. Lay content out from `Rect::inset(PAD)`, never from loose numbers.
+pub const PAD: f32 = 24.0;
+pub const GAP: f32 = 12.0;
+/// Inner padding of a node box (`Nd`): left and right are the same.
+pub const ND_PAD: f32 = 18.0;
 const THOUSANDS: char = match option_env!("SPIELBOT_THOUSANDS") {
     Some(s) => match s.as_bytes() {
         [b'.'] => '.',
@@ -177,6 +184,7 @@ pub fn baseline(top: f32, size: f32, lh: f32) -> f32 {
 
 type WidthKey = (usize, u16, bool, String);
 static WIDTHS: LazyLock<Mutex<HashMap<WidthKey, f32>>> = LazyLock::new(Default::default);
+static WARNED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
 
 /// Drawing context of one frame: the scene time and what measures text.
 pub struct K<'r, 'a, 'c> {
@@ -211,6 +219,38 @@ impl K<'_, '_, '_> {
             }
             None => text.chars().count() as f32 * size as f32 * if mono { 0.6 } else { 0.55 },
         }
+    }
+
+    /// The largest size up to `size` at which `text` fits `avail` px, and the text to draw: shrinks to 80% at most,
+    /// then cuts with an ellipsis. Text never leaves its box; when it had to shrink or cut, it warns once on stderr
+    /// (seen in `frame`, `strip` and `inspect`): widen the box or shorten the text.
+    pub fn fit(&mut self, size: f32, weight: u16, mono: bool, text: &str, avail: f32) -> (f32, String) {
+        let w = self.measure(size.round() as usize, weight, mono, text);
+        if w <= avail {
+            return (size, text.to_owned());
+        }
+        let min = (size * 0.8).floor();
+        let shrunk = (size * avail / w).floor().max(min);
+        let mut out = text.to_owned();
+        if self.measure(shrunk as usize, weight, mono, &out) > avail {
+            let chars: Vec<char> = text.chars().collect();
+            out = "\u{2026}".to_owned();
+            for n in (1..chars.len()).rev() {
+                let head: String = chars[..n].iter().collect();
+                let cand = format!("{}\u{2026}", head.trim_end());
+                if self.measure(shrunk as usize, weight, mono, &cand) <= avail {
+                    out = cand;
+                    break;
+                }
+            }
+        }
+        if WARNED.lock().unwrap().insert(text.to_owned()) {
+            eprintln!(
+                "  warning: spielbot-kit: \"{text}\" is {w:.0} px wide, its box has {avail:.0} px: drawn at {shrunk} px{}. Widen the box or shorten the text.",
+                if out == text { String::new() } else { format!(" as \"{out}\"") }
+            );
+        }
+        (shrunk, out)
     }
 
     /// Scene header: an uppercase label and a title that rises word by word.
@@ -557,6 +597,18 @@ impl Rect {
     pub fn corner(self) -> P {
         (self.x + self.w - 6.0, self.y + 6.0)
     }
+    /// The rect shrunk by `p` on every side: the content area of a card with padding `p`.
+    pub fn inset(self, p: f32) -> Self {
+        Self::new(self.x + p, self.y + p, self.w - 2.0 * p, self.h - 2.0 * p)
+    }
+    /// The part below the first `h` px (the body under a header or a title bar).
+    pub fn below(self, h: f32) -> Self {
+        Self::new(self.x, self.y + h, self.w, self.h - h)
+    }
+    /// A `w` x `h` rect centered in this one.
+    pub fn centered(self, w: f32, h: f32) -> Self {
+        Self::new(self.x + (self.w - w) / 2.0, self.y + (self.h - h) / 2.0, w, h)
+    }
 }
 
 /// Node: a box with an icon, a title and a subtitle. Time states: lit (`lit`), dimmed (`dim`).
@@ -613,7 +665,9 @@ impl Nd {
         self
     }
 
-    pub fn show(&self, t: f32, at: f32) -> Svgr<'static> {
+    /// Draws the box from `at`. Title and subtitle are measured and fitted inside `ND_PAD` (`K::fit`).
+    pub fn show(&self, k: &mut K, at: f32) -> Svgr<'static> {
+        let t = k.t;
         let r = self.r;
         let (op, dy) = enter(t, at);
         let out = self
@@ -632,9 +686,12 @@ impl Nd {
         let border = mix(LINE, hc, lp);
         let ink = mix(INK, hc, lp);
         let ib = (r.h - 44.0).clamp(36.0, 52.0);
-        let (icx, icy) = (r.x + 18.0, r.y + (r.h - ib) / 2.0);
-        let tx = r.x + 18.0 + ib + 16.0;
-        let ts = if self.mono { 21.0 } else { 25.0 };
+        let (icx, icy) = (r.x + ND_PAD, r.y + (r.h - ib) / 2.0);
+        let tx = r.x + ND_PAD + ib + 16.0;
+        let avail = r.x + r.w - ND_PAD - tx;
+        let weight = if self.mono { 500 } else { 600 };
+        let (ts, title) = k.fit(if self.mono { 21.0 } else { 25.0 }, weight, self.mono, &self.title, avail);
+        let (ss, sub_text) = k.fit(18.0, 400, false, &self.sub, avail);
         let has_sub = !self.sub.is_empty();
         let block_h = if has_sub {
             ts * 1.15 + 3.0 + 18.0 * 1.25
@@ -651,11 +708,8 @@ impl Nd {
         let glyph = icon(self.ic, icx + ib / 2.0, icy + ib / 2.0, ib * 0.54, &ink);
         let icon_border = border.clone();
         let family = if self.mono { MONO } else { FONT };
-        let weight = if self.mono { 500 } else { 600 };
-        let title = self.title.clone();
         let sub = has_sub.then(|| {
-            let s = self.sub.clone();
-            svgr!(<text x={tx} y={sy} font-family={FONT} font-size="18" font-weight="400" fill={MUT}>{s}</text>)
+            svgr!(<text x={tx} y={sy} font-family={FONT} font-size={ss} font-weight="400" fill={MUT}>{sub_text}</text>)
         });
         svgr!(
             <g transform={shift} opacity={op}>
